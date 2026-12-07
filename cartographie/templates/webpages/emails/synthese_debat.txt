@@ -1,0 +1,26 @@
+{% autoescape off %}MEAL Afrique Journal
+Débat N°{{ debat.numero }} · clos{% if debat.date_cloture %} le {{ debat.date_cloture|date:"j F Y" }}{% endif %}
+{{ debat.titre }}
+
+Bonjour {{ prenom }},
+
+Merci pour votre participation à ce débat. Voici ce que la communauté en retient.{% if cosignataire %}
+Vous êtes co-signataire de cette synthèse : votre nom figure sur la page du débat.{% endif %}
+{% if message %}
+{{ message }}
+L'équipe MEAL Afrique
+{% endif %}{% if debat.synthese %}
+SYNTHÈSE
+{{ debat.synthese }}
+{% endif %}{% if debat.recommandations %}
+RECOMMANDATIONS
+{{ debat.recommandations }}
+{% endif %}{% if pieces %}
+Pièces jointes : {{ pieces|join:", " }}
+{% endif %}
+Relire le débat en ligne : {{ url_debat }}
+
+--
+Vous recevez ce message parce que vous avez participé à ce débat de la communauté MEAL Afrique.
+MEAL Afrique · OPERAPLUS / BeINfos+ · beininfoplus@operaplus.org
+{% endautoescape %}

@@ -1,0 +1,70 @@
+{% extends 'webpages/journal_base.html' %}
+{% comment %} Page publique d'une actualité (vue : actualite_page, adresse « acticle-detail »). ← ajout {% endcomment %}
+{% block titre %}{{ actualite.intitule|default:"Actualité" }} · MEAL Afrique{% endblock %}
+{% block description %}{{ actualite.description|striptags|truncatewords:30 }}{% endblock %}
+{% block og_titre %}{{ actualite.intitule|default:"Actualité MEAL Afrique" }}{% endblock %}
+{% block og_image %}{% if actualite.image_url %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ actualite.image_url }}">{% endif %}{% endblock %}
+
+{% block contenu %}
+<nav class="fil-ariane" aria-label="Fil d'Ariane"><a href="{% url 'index' %}">Accueil</a><span aria-hidden="true">›</span><a href="{% url 'index' %}#actualites"><span lang="fr">Actualités</span><span lang="en">News</span></a>{% if actualite.rubrique %}<span aria-hidden="true">›</span><span>{{ actualite.rubrique }}</span>{% endif %}</nav>
+
+<header class="hero rv">
+  {% if actualite.image_url %}<div class="hero-img" style="background-image:url('{{ actualite.image_url }}')"></div>{% endif %}
+  <div class="hero-in">
+    <span class="tag clos"><i></i>{{ actualite.rubrique|default:"Actualité" }}{% if actualite.sous_rubrique %} · {{ actualite.sous_rubrique }}{% endif %}</span>
+    {% if not actualite.is_public %}<span class="tag clos" style="margin-left:6px"><i></i>Brouillon (visible par l'équipe)</span>{% endif %}
+    {% if actualite.date %}<div class="meta"><time datetime="{{ actualite.date|date:'Y-m-d' }}">{{ actualite.date|date:"j F Y"|upper }}</time></div>{% endif %}
+    <h1>{{ actualite.intitule|default:"Sans titre" }}</h1>
+  </div>
+</header>
+
+<div class="page">
+  <article>
+    {% if actualite.image_url %}<figure class="figure rv"><img src="{{ actualite.image_url }}" alt="" decoding="async"></figure>{% endif %}
+    <div class="texte rv" style="margin-top:24px">{{ actualite.description|default:""|linebreaks }}</div>
+    {% if actualite.documents %}
+    <a class="btn btn-navy rv" style="margin-top:24px" href="{{ actualite.documents.url }}" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+      <span lang="fr">Télécharger le document</span><span lang="en">Download the document</span>
+    </a>
+    {% endif %}
+  </article>
+
+  <aside class="infos">
+    {% if debat_lie %}
+    <a class="debat-lie rv" href="{{ debat_lie.get_absolute_url }}">
+      <small><span lang="fr">Cet article nourrit le débat N°</span><span lang="en">This article feeds debate No. </span>{{ debat_lie.numero }}</small>
+      <b>{{ debat_lie.titre }}</b>
+      <span>{% if debat_lie.statut == 'ouvert' %}<span lang="fr">Prendre part au débat</span><span lang="en">Join the debate</span>{% else %}<span lang="fr">Lire le débat et sa synthèse</span><span lang="en">Read the debate and its synthesis</span>{% endif %} →</span>
+    </a>
+    {% endif %}
+    {% if voisines %}
+    <div class="info-carte rv" style="--d:1">
+      <h3><span lang="fr">Dans la même rubrique</span><span lang="en">In the same section</span></h3>
+      <ul class="mini-liste">
+        {% for a in voisines %}
+        <li><a href="{% url 'acticle-detail' a.slug %}"><span class="vg">{% if a.vignette_url %}<img src="{{ a.vignette_url }}" alt="" loading="lazy" decoding="async">{% endif %}</span><span><b>{{ a.intitule|default:"Sans titre" }}</b><small>{{ a.date|date:"j M Y" }}</small></span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    <div class="info-carte rv" style="--d:2">
+      <h3><span lang="fr">Partager</span><span lang="en">Share</span></h3>
+      <div class="partage">
+        <a href="https://wa.me/?text={{ actualite.intitule|urlencode }}%20{{ request.build_absolute_uri|urlencode }}" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ request.build_absolute_uri|urlencode }}" target="_blank" rel="noopener">LinkedIn</a>
+        <button type="button" data-copier="{{ request.build_absolute_uri }}"><span lang="fr">Copier le lien</span><span lang="en">Copy link</span></button>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+[].forEach.call(document.querySelectorAll('[data-copier]'), function(b){ b.addEventListener('click', function(){
+  var t = b.innerHTML, ok = function(){ b.textContent = '✓'; setTimeout(function(){ b.innerHTML = t; }, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copier).then(ok); else window.prompt('Lien :', b.dataset.copier);
+}); });
+</script>
+{% endblock %}

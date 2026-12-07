@@ -1,32 +1,19 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
+{% extends 'webpages/journal_base.html' %}
+{% comment %}
+  Page d'accueil du journal (vue : index). Les données viennent toutes de la base.
+  Images : la vignette (640 px) sert les petits écrans et les cartes, la grande image (1600 px) la une.
+{% endcomment %}
+{% block og_image %}{% if debat_une.image_url %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ debat_une.image_url }}">{% endif %}{% endblock %}
 
-{%load static%}
-{%include './meta.html'%}
-
-</head>
-<body>
-<a class="skip" href="#une"><span lang="fr">Aller au contenu</span><span lang="en">Skip to content</span></a>
-<script>document.documentElement.classList.add('js')</script>
-<div class="read-progress" id="readProgress" aria-hidden="true"></div>
-
-<!-- FIL D'ACTUALITÉS -->
+{% block fil %}
+{% comment %} FIL D'ACTUALITÉS : alimenté par les débats et les actualités publiques {% endcomment %}
+{% if fil %}
 <div class="ticker" role="region" aria-label="Fil d'actualités">
-  <div class="ticker-label"><span class="dot"></span><span lang="fr">En direct</span><span lang="en">Live</span></div>
+  <div class="ticker-label"><span class="dot"></span><span lang="fr">À l'instant</span><span lang="en">Just in</span></div>
   <div class="ticker-track">
-    <div class="ticker-move" aria-hidden="false">
-      <span><b>[DÉBAT N°13]</b><span lang="fr">Théorie du Changement ou chaîne des résultats ? Le débat est ouvert.</span><span lang="en">Theory of Change or results chain? The debate is open.</span></span>
-      <span><b>[DÉBAT N°12]</b><span lang="fr">Collecte en zone de faible connectivité : synthèse et webinaire en préparation.</span><span lang="en">Low-connectivity data collection: synthesis and webinar in preparation.</span></span>
-      <span><b>[AfrEA 2026]</b><span lang="fr">Marrakech, 23-27 novembre : MEAL Afrique présent avec ses sous-groupes thématiques.</span><span lang="en">Marrakech, 23-27 November: MEAL Afrique attends with its thematic sub-groups.</span></span>
-      <span><b>[OPERAPLUS]</b><span lang="fr">Outils de diagnostic PESTEL, Kast & Rosenzweig et SWOT disponibles.</span><span lang="en">PESTEL, Kast & Rosenzweig and SWOT diagnostic tools available.</span></span>
-      <span><b>[INSIGHTS]</b><span lang="fr">MEAL Afrique Insights N°011 disponible en boutique.</span><span lang="en">MEAL Afrique Insights No. 011 now in the shop.</span></span>
-      <!-- duplication pour boucle continue -->
-      <span aria-hidden="true"><b>[DÉBAT N°13]</b><span lang="fr">Théorie du Changement ou chaîne des résultats ? Le débat est ouvert.</span><span lang="en">Theory of Change or results chain? The debate is open.</span></span>
-      <span aria-hidden="true"><b>[DÉBAT N°12]</b><span lang="fr">Collecte en zone de faible connectivité : synthèse et webinaire en préparation.</span><span lang="en">Low-connectivity data collection: synthesis and webinar in preparation.</span></span>
-      <span aria-hidden="true"><b>[AfrEA 2026]</b><span lang="fr">Marrakech, 23-27 novembre : MEAL Afrique présent avec ses sous-groupes thématiques.</span><span lang="en">Marrakech, 23-27 November: MEAL Afrique attends with its thematic sub-groups.</span></span>
-      <span aria-hidden="true"><b>[OPERAPLUS]</b><span lang="fr">Outils de diagnostic PESTEL, Kast & Rosenzweig et SWOT disponibles.</span><span lang="en">PESTEL, Kast & Rosenzweig and SWOT diagnostic tools available.</span></span>
-      <span aria-hidden="true"><b>[INSIGHTS]</b><span lang="fr">MEAL Afrique Insights N°011 disponible en boutique.</span><span lang="en">MEAL Afrique Insights No. 011 now in the shop.</span></span>
+    <div class="ticker-move" style="--duree:{{ fil|length|add:4 }}0s">
+      {% for f in fil %}<a href="{{ f.url }}"><b>{{ f.tag }}</b><span lang="fr">{{ f.fr }}</span><span lang="en">{{ f.en }}</span></a>{% endfor %}
+      {% for f in fil %}<a href="{{ f.url }}" aria-hidden="true" tabindex="-1"><b>{{ f.tag }}</b><span lang="fr">{{ f.fr }}</span><span lang="en">{{ f.en }}</span></a>{% endfor %}
     </div>
   </div>
   <button type="button" class="ticker-toggle" id="tickerToggle" aria-pressed="false">
@@ -35,121 +22,309 @@
     <span class="sr" lang="fr">Mettre en pause le fil</span><span class="sr" lang="en">Pause the feed</span>
   </button>
 </div>
+{% endif %}
+{% endblock %}
 
-<!-- EN-TÊTE -->
-<header class="masthead">
-  <div class="wrap">
-    <div class="masthead-top">
-      <span lang="fr">Communauté panafricaine de Suivi, Évaluation, Redevabilité & Apprentissage</span>
-      <span lang="en">Pan-African Monitoring, Evaluation, Accountability & Learning community</span>
-      <div class="lang-switch" role="group" aria-label="Langue / Language">
-        <button type="button" data-lang="fr" aria-pressed="true">FR</button>
-        <button type="button" data-lang="en" aria-pressed="false">EN</button>
-      </div>
-    </div>
+{% block contenu %}
 
-    <div class="brand-row">
-      <div class="brand">
-        <!-- Remplacer par le logo MEAL Afrique (base64) si souhaité -->
-        <div class="mark" aria-hidden="true">MA</div>
-        <div>
-          <h1>MEAL Afrique <em>Journal</em></h1>
-          <p lang="fr">Débats structurés, publications et outils de la communauté MEAL, propulsés par OPERAPLUS.</p>
-          <p lang="en">Structured debates, publications and tools of the MEAL community, powered by OPERAPLUS.</p>
-        </div>
-      </div>
-      <div class="brand-actions">
-        <a href="{% url 'Inscription-meal-afrique' %}" class="btn btn-navy">
-          <span lang="fr">Rejoindre la communauté</span><span lang="en">Join the community</span><span aria-hidden="true">→</span>
-        </a>
-        <a href="{% url 'authentification' %}" class="btn btn-admin">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span lang="fr">Se connecter en tant qu'admin</span><span lang="en">Admin sign-in</span>
-        </a>
-      </div>
-    </div>
-
-    <nav class="nav" aria-label="Rubriques">
-      <a href="#une" class="on"><span lang="fr">À la une</span><span lang="en">Headlines</span></a>
-      <a href="#a-propos"><span lang="fr">À propos</span><span lang="en">About</span></a>
-      <a href="#chiffres"><span lang="fr">Chiffres</span><span lang="en">Figures</span></a>
-      <a href="#insights">MEAL Afrique Insights</a>
-      <a href="#operaplus">OPERAPLUS</a>
-      <a href="#agenda"><span lang="fr">Agenda</span><span lang="en">Events</span></a>
-      <a href="#communaute"><span lang="fr">Communauté</span><span lang="en">Community</span></a>
-    </nav>
-  </div>
-</header>
-
-<main class="wrap">
-
-  <!-- À LA UNE -->
+  <!-- À LA UNE : le débat ouvert le plus récent (sinon le dernier débat) -->
   <section id="une" class="une" aria-label="À la une">
-    <article class="lead">
+    <article class="lead rv">
+      {% if debat_une %}
+      <a href="{{ debat_une.get_absolute_url }}" class="img r169" tabindex="-1" aria-hidden="true">
+        {% if debat_une.image_url %}
+        <img src="{{ debat_une.image_url }}"{% if debat_une.vignette_url %} srcset="{{ debat_une.vignette_url }} 640w, {{ debat_une.image_url }} 1600w" sizes="(min-width:1000px) 800px, 100vw"{% endif %} alt="" width="1600" height="900" fetchpriority="high" decoding="async">
+        {% else %}
+        <span class="img-vide">N°{{ debat_une.numero }}</span>
+        {% endif %}
+      </a>
       <div class="lead-body">
-        <span class="tag"><span lang="fr">Débat structuré en cours</span><span lang="en">Live structured debate</span></span>
-        <div class="meta"><span lang="fr">OCTOBRE 2026 - DÉBAT N°13 - MODÉRATION MEAL AFRIQUE</span><span lang="en">OCTOBER 2026 - DEBATE No. 13 - MEAL AFRIQUE MODERATION</span></div>
-        <h3 lang="fr">Planifier le changement : <span>Théorie du Changement</span> ou chaîne des résultats ?</h3>
-        <h3 lang="en">Planning for change: <span>Theory of Change</span> or results chain?</h3>
-        <p lang="fr">Né d'un échange spontané au « Café MEAL », ce débat confronte deux logiques de planification et soumet le modèle de planification en 10 étapes d'OPERAPLUS à un crash-test collectif.</p>
-        <p lang="en">Born from a spontaneous "Café MEAL" exchange, this debate confronts two planning logics and puts OPERAPLUS's 10-step planning model through a collective crash-test.</p>
+        <div class="surtitre">
+          {% if debat_une.statut == 'ouvert' %}
+          <span class="etat"><span lang="fr">Débat en cours</span><span lang="en">Open debate</span></span>
+          {% else %}
+          <span class="etat clos"><span lang="fr">Débat clos</span><span lang="en">Closed debate</span></span>
+          {% endif %}
+          <b><span lang="fr">Débat N°</span><span lang="en">Debate No. </span>{{ debat_une.numero }}</b>
+          <span>{{ debat_une.date_creation|date:"F Y" }}{% if debat_une.rubrique %} · {{ debat_une.rubrique }}{% endif %}</span>
+        </div>
+        <h2><a href="{{ debat_une.get_absolute_url }}">{{ debat_une.titre }}</a></h2>
+        {% if debat_une.resume or debat_une.description %}<p class="chapo">{{ debat_une.resume|default:debat_une.description|truncatewords:45 }}</p>{% endif %}
+        {% if debat_une.position_pour and debat_une.position_contre %}
         <div class="versus">
-          <div><small lang="fr">Approche A</small><small lang="en">Approach A</small><span lang="fr">Théorie du Changement</span><span lang="en">Theory of Change</span></div>
-          <div class="vs">vs</div>
-          <div><small lang="fr">Approche B</small><small lang="en">Approach B</small><span lang="fr">Chaîne des résultats / cadre logique</span><span lang="en">Results chain / logframe</span></div>
+          <div><small lang="fr">Approche A</small><small lang="en">Approach A</small><span>{{ debat_une.position_pour }}</span></div>
+          <div class="vs">ou</div>
+          <div><small lang="fr">Approche B</small><small lang="en">Approach B</small><span>{{ debat_une.position_contre }}</span></div>
+        </div>
+        {% endif %}
+        <div class="lead-stats">
+          <span><b data-compte="{{ debat_une.nb_interventions }}">{{ debat_une.nb_interventions }}</b><span lang="fr">intervention{{ debat_une.nb_interventions|pluralize }}</span><span lang="en">contribution{{ debat_une.nb_interventions|pluralize }}</span></span>
+          <span><b data-compte="{{ debat_une.nb_contributions }}">{{ debat_une.nb_contributions }}</b><span lang="fr">article{{ debat_une.nb_contributions|pluralize }} lié{{ debat_une.nb_contributions|pluralize }}</span><span lang="en">linked article{{ debat_une.nb_contributions|pluralize }}</span></span>
+          {% if une.jours_restants is not None %}<span><b data-compte="{{ une.jours_restants }}">{{ une.jours_restants }}</b><span lang="fr">jour{{ une.jours_restants|pluralize }} avant la clôture</span><span lang="en">day{{ une.jours_restants|pluralize }} left</span></span>{% endif %}
+        </div>
+        {% if debat_une.visages %}
+        {% comment %} ← ajout : les visages du débat (co-signataires en premier, anneau doré) {% endcomment %}
+        <div class="voix">
+          <ul class="visages grand" aria-label="Membres qui ont participé">
+            {% for c in debat_une.visages %}
+            <li class="{% if c.cosigne %}signe{% endif %}" style="--i:{{ forloop.counter0 }}">
+              {% if c.token %}<a href="{% url 'profil_expert_public' c.token %}" data-nom="{{ c.nom }}{% if c.cosigne %} · co-signataire{% endif %}">{% else %}<span data-nom="{{ c.nom }}">{% endif %}
+                {% if c.photo %}<img src="{{ c.photo }}" alt="{{ c.nom }}" width="48" height="48" loading="lazy" decoding="async">{% else %}<span class="ini" role="img" aria-label="{{ c.nom }}">{{ c.initiales }}</span>{% endif %}
+              {% if c.token %}</a>{% else %}</span>{% endif %}
+            </li>
+            {% endfor %}
+            {% if debat_une.visages_en_plus %}<li class="plus"><span>+{{ debat_une.visages_en_plus }}</span></li>{% endif %}
+          </ul>
+          <p class="voix-txt">
+            {% with premier=debat_une.visages.0 %}
+            {% if debat_une.statut == 'clos' and premier.cosigne %}<span lang="fr">Synthèse co-signée par</span><span lang="en">Synthesis co-signed by</span>
+            {% else %}<span lang="fr">Avec</span><span lang="en">With</span>{% endif %}
+            <b>{{ premier.nom }}</b>{% if debat_une.nb_visages > 1 %} <span lang="fr">et {{ debat_une.nb_visages|add:"-1" }} autre{{ debat_une.nb_visages|add:"-1"|pluralize }} membre{{ debat_une.nb_visages|add:"-1"|pluralize }}</span><span lang="en">and {{ debat_une.nb_visages|add:"-1" }} other member{{ debat_une.nb_visages|add:"-1"|pluralize }}</span>{% endif %}
+            {% endwith %}
+          </p>
+        </div>
+        {% endif %}
+        {% if une.pct is not None %}
+        <div class="temps rv" style="--p:{{ une.pct }}%">
+          <div class="temps-bar" role="img" aria-label="Avancement du débat : {{ une.pct }} %"><i></i></div>
+          <small><span>{{ debat_une.date_creation|date:"j M" }}</span><span>{{ debat_une.date_cloture|date:"j M Y" }}</span></small>
+        </div>
+        {% endif %}
+        <div class="lead-foot">
+          <a class="btn btn-line" href="{{ debat_une.get_absolute_url }}"><span lang="fr">Lire le débat</span><span lang="en">Read the debate</span></a>
+          {% if debat_une.statut == 'ouvert' %}
+            {% if membre %}
+            <a href="{{ debat_une.get_absolute_url }}#participer" class="btn btn-navy"><span lang="fr">Participer</span><span lang="en">Take part</span></a>
+            {% else %}
+            <a href="{% url 'Inscription-meal-afrique' %}" class="btn btn-navy"><span lang="fr">Participer</span><span lang="en">Take part</span></a>
+            <span class="hint"><span lang="fr">Inscription gratuite</span><span lang="en">Free sign-up</span></span>
+            {% endif %}
+          {% endif %}
         </div>
       </div>
-      <div class="lead-foot">
-        <span lang="fr">Prochain thème : « Système MEAL : de la donnée à la décision »</span>
-        <span lang="en">Next theme: "MEAL system: from data to decision"</span>
-        <a href="{% url 'Inscription-meal-afrique' %}" class="btn btn-gold"><span lang="fr">Participer au débat</span><span lang="en">Join the debate</span> →</a>
-        <small class="hint"><span lang="fr">Inscription gratuite requise</span><span lang="en">Free sign-up required</span></small>
+      {% else %}
+      <div class="une-vide">
+        <h2 lang="fr">Le prochain débat se prépare.</h2>
+        <h2 lang="en">The next debate is on its way.</h2>
+        <p lang="fr">Inscrivez-vous pour être prévenu de son ouverture et y prendre part.</p>
+        <p lang="en">Sign up to be told when it opens and to take part.</p>
+        <a href="{% url 'Inscription-meal-afrique' %}" class="btn btn-navy" style="margin-top:18px"><span lang="fr">Rejoindre la communauté</span><span lang="en">Join the community</span></a>
       </div>
+      {% endif %}
     </article>
 
     <aside class="side">
-      <div class="card wire">
-        <h4><span lang="fr">Dernières dépêches</span><span lang="en">Latest news</span><span class="live"><span lang="fr">Actif</span><span lang="en">Active</span></span></h4>
-        <ol>
-          <li>
-            <time><span lang="fr">Débat N°12 - Clôturé</span><span lang="en">Debate No. 12 - Closed</span></time>
-            <a href="#"><span lang="fr">Collecte de données en zone de faible connectivité : place à la capitalisation</span><span lang="en">Data collection in low-connectivity areas: time to capitalise</span></a>
-            <p lang="fr">Synthèse, webinaire animé par les principaux contributeurs et atelier de renforcement de capacités.</p>
-            <p lang="en">Synthesis, webinar led by key contributors and a capacity-building workshop.</p>
-          </li>
-          <li>
-            <time><span lang="fr">Cartographie</span><span lang="en">Mapping</span></time>
-            <a href="#operaplus"><span lang="fr">Cartographie panafricaine des experts MEAL : 29 pays couverts</span><span lang="en">Pan-African MEAL expert mapping: 29 countries covered</span></a>
-            <p lang="fr">Formulaire bilingue et tableau de bord géolocalisé pour valoriser l'expertise des membres.</p>
-            <p lang="en">Bilingual form and geolocated dashboard showcasing members' expertise.</p>
-          </li>
-          <li>
-            <time><span lang="fr">Formation</span><span lang="en">Training</span></time>
-            <a href="#operaplus"><span lang="fr">MEAL Afrique Academy : module 9 sur la redevabilité en ligne</span><span lang="en">MEAL Afrique Academy: Module 9 on accountability now online</span></a>
-            <p lang="fr">11 chapitres pour ancrer la redevabilité dans la pratique du S&E.</p>
-            <p lang="en">11 chapters to embed accountability in M&E practice.</p>
-          </li>
-        </ol>
-      </div>
-
-      <div class="afrea" id="agenda">
-        <div class="date"><b>23</b><small>NOV 2026</small></div>
+      {% if echeance %}
+      <div class="afrea rv" id="agenda" style="--d:1">
+        <div class="date"><b>{{ echeance.date_cloture|date:"d" }}</b><small>{{ echeance.date_cloture|date:"M Y" }}</small></div>
         <div>
-          <h4 lang="fr">Conférence AfrEA 2026 - Marrakech</h4>
-          <h4 lang="en">AfrEA 2026 Conference - Marrakech</h4>
-          <p lang="fr">Du 23 au 27 novembre. Les sous-groupes thématiques MEAL Afrique y portent leurs contributions.</p>
-          <p lang="en">23-27 November. MEAL Afrique thematic sub-groups bring their contributions.</p>
-          <span class="countdown" data-countdown="2026-11-23" hidden><span lang="fr">Ouverture dans</span><span lang="en">Opens in</span> <b></b></span>
+          <span class="kicker"><span lang="fr">Prochaine échéance</span><span lang="en">Next deadline</span></span>
+          <h4><a href="{{ echeance.get_absolute_url }}">{% if echeance.numero %}N°{{ echeance.numero }} · {% endif %}{{ echeance.titre|truncatewords:12 }}</a></h4>
+          <p lang="fr">Dernier jour pour contribuer.</p>
+          <p lang="en">Last day to contribute.</p>
+          <span class="countdown" data-countdown="{{ echeance.date_cloture|date:'Y-m-d' }}" hidden><span lang="fr">Clôture dans</span><span lang="en">Closes in</span> <b></b></span>
         </div>
+      </div>
+      {% endif %}
+
+      <div class="wire rv" style="--d:2">
+        <h4><span lang="fr">Dernières dépêches</span><span lang="en">Latest news</span></h4>
+        {% if depeches %}
+        <ol>
+          {% for a in depeches %}
+          <li>
+            <a class="depeche" href="{% url 'acticle-detail' a.slug %}">
+              <span>
+                <time>{% if a.date %}{{ a.date|date:"j M Y" }}{% endif %}{% if a.rubrique %} · {{ a.rubrique }}{% endif %}</time>
+                <b>{{ a.intitule|default:"Sans titre" }}</b>
+              </span>
+              <span class="img r43">{% if a.vignette_url %}<img src="{{ a.vignette_url }}" alt="" width="640" height="480" loading="lazy" decoding="async">{% else %}<span class="img-vide" style="font-size:24px">{{ a.intitule|default:"M"|slice:":1" }}</span>{% endif %}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ol>
+        <a href="#actualites" class="tout"><span lang="fr">Toutes les actualités</span><span lang="en">All news</span> →</a>
+        {% else %}
+        <p style="color:var(--muted);margin-top:12px" lang="fr">Les premières actualités arrivent bientôt.</p>
+        <p style="color:var(--muted);margin-top:12px" lang="en">First news coming soon.</p>
+        {% endif %}
       </div>
     </aside>
   </section>
 
-  <!-- À PROPOS : description + chiffres de la communauté (statiques) -->
+  <!-- DÉBATS : ← refait en carrousel (défilement au doigt, à la souris, au clavier ; lecture automatique avec pause) -->
+  <section id="debats" class="bloc" aria-labelledby="debats-title">
+    <div class="section-head rv">
+      <div>
+        <h2 id="debats-title"><span lang="fr">Les <em>débats</em></span><span lang="en">The <em>debates</em></span></h2>
+        <p lang="fr">Deux approches, des membres de tout le continent, une synthèse co-signée à la fin.</p>
+        <p lang="en">Two approaches, members from across the continent, a co-signed synthesis at the end.</p>
+      </div>
+      {% if debats %}
+      <div class="car-commandes">
+        <div class="onglets" role="group" aria-label="Filtrer les débats">
+          <button type="button" data-filtre="" aria-pressed="true"><span lang="fr">Tous</span><span lang="en">All</span></button>
+          <button type="button" data-filtre="ouvert" aria-pressed="false"><span lang="fr">En cours</span><span lang="en">Open</span></button>
+          <button type="button" data-filtre="clos" aria-pressed="false"><span lang="fr">Clos</span><span lang="en">Closed</span></button>
+        </div>
+        <div class="car-fleches">
+          <button type="button" class="car-prec" aria-controls="carDebats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="sr">Précédent</span></button>
+          <button type="button" class="car-suiv" aria-controls="carDebats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span class="sr">Suivant</span></button>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if debats %}
+    <div class="carrousel" id="carDebats" data-carrousel data-auto="7000" aria-roledescription="carrousel" aria-label="Débats de la communauté">
+      <ol class="car-piste" tabindex="0">
+        {% for d in debats %}
+        <li class="car-item" data-etat="{{ d.statut }}" style="--i:{{ forloop.counter0 }}" aria-roledescription="diapositive">
+          <a class="dcard dslide {{ d.statut }}" href="{{ d.get_absolute_url }}">
+            <span class="img r1610">
+              {% if d.vignette_url %}
+              <img src="{{ d.vignette_url }}"{% if d.image_url and d.image_url != d.vignette_url %} srcset="{{ d.vignette_url }} 640w, {{ d.image_url }} 1600w" sizes="(min-width:1000px) 420px, (min-width:640px) 48vw, 84vw"{% endif %} alt="" width="640" height="400" loading="{% if forloop.counter < 4 %}eager{% else %}lazy{% endif %}" decoding="async">
+              {% else %}
+              <span class="img-vide">N°{{ d.numero }}</span>
+              {% endif %}
+              <span class="d-etat {{ d.statut }}">
+                {% if d.statut == 'ouvert' %}<span lang="fr">En cours</span><span lang="en">Open</span>{% if d.jours_restants is not None %} · {% if d.jours_restants == 0 %}<span lang="fr">dernier jour</span><span lang="en">last day</span>{% else %}<span lang="fr">J-{{ d.jours_restants }}</span><span lang="en">{{ d.jours_restants }} d left</span>{% endif %}{% endif %}
+                {% else %}<span lang="fr">Clos</span><span lang="en">Closed</span>{% if d.synthese or d.synthese_document %} · <span lang="fr">synthèse publiée</span><span lang="en">synthesis out</span>{% endif %}{% endif %}
+              </span>
+              <span class="d-num">N°{{ d.numero }}</span>
+              {% if d.avancement is not None %}<span class="d-temps" aria-hidden="true"><i style="--p:{{ d.avancement }}%"></i></span>{% endif %}
+            </span>
+            <span class="d-corps">
+              <span class="num">{% if d.rubrique %}{{ d.rubrique }} · {% endif %}{{ d.date_creation|date:"F Y" }}</span>
+              <h3>{{ d.titre }}</h3>
+              {% if d.position_pour and d.position_contre %}
+              <span class="d-camps">
+                <span class="a"><b>A</b>{{ d.position_pour|truncatechars:70 }}</span>
+                <span class="b"><b>B</b>{{ d.position_contre|truncatechars:70 }}</span>
+              </span>
+              {% endif %}
+              {% if d.nb_interventions %}
+              <span class="d-balance" role="img" aria-label="Approche A {{ d.pct_pour }} %, approche B {{ d.pct_contre }} %, nuancé {{ d.pct_nuance }} %">
+                {% if d.pct_pour %}<i class="pour" style="--w:{{ d.pct_pour }}%"></i>{% endif %}{% if d.pct_contre %}<i class="contre" style="--w:{{ d.pct_contre }}%"></i>{% endif %}{% if d.pct_nuance %}<i class="nuance" style="--w:{{ d.pct_nuance }}%"></i>{% endif %}
+              </span>
+              {% endif %}
+              <span class="d-pied">
+                {% if d.visages %}
+                <span class="visages" aria-hidden="true">
+                  {% for c in d.visages|slice:":5" %}<span class="v{% if c.cosigne %} signe{% endif %}" style="--i:{{ forloop.counter0 }}">{% if c.photo %}<img src="{{ c.photo }}" alt="" width="32" height="32" loading="lazy" decoding="async">{% else %}<span class="ini">{{ c.initiales }}</span>{% endif %}</span>{% endfor %}
+                  {% if d.nb_visages > 5 %}<span class="v"><span class="ini plus-n">+{{ d.nb_visages|add:"-5" }}</span></span>{% endif %}
+                </span>
+                <span class="d-compte">{{ d.nb_visages }} <span lang="fr">contributeur{{ d.nb_visages|pluralize }}</span><span lang="en">contributor{{ d.nb_visages|pluralize }}</span></span>
+                {% else %}
+                <span class="d-compte">{% if d.statut == 'ouvert' %}<span lang="fr">Soyez le premier à intervenir</span><span lang="en">Be the first to speak</span>{% else %}—{% endif %}</span>
+                {% endif %}
+                <span class="d-fleche" aria-hidden="true">→</span>
+              </span>
+            </span>
+          </a>
+        </li>
+        {% endfor %}
+      </ol>
+      <div class="car-bas">
+        <div class="car-points" role="group" aria-label="Choisir une diapositive"></div>
+        <button type="button" class="car-lecture" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>
+          <span class="sr">Mettre en pause ou relancer le défilement</span>
+        </button>
+      </div>
+      <p class="car-vide" hidden><span lang="fr">Aucun débat dans cette catégorie pour le moment.</span><span lang="en">No debate in this category yet.</span></p>
+    </div>
+    {% else %}
+    <p class="rien"><span lang="fr">Aucun débat publié pour le moment.</span><span lang="en">No debate published yet.</span></p>
+    {% endif %}
+  </section>
+
+  {% if voix %}
+  <!-- LES VOIX DES DÉBATS : ← ajout, les membres les plus engagés (table Contributeur) -->
+  <section id="voix" class="bloc" aria-labelledby="voix-title">
+    <div class="section-head rv">
+      <div>
+        <h2 id="voix-title"><span lang="fr">Les <em>voix</em> des débats</span><span lang="en">The <em>voices</em> of the debates</span></h2>
+        <p lang="fr">Les membres qui font vivre la discussion, d'un pays à l'autre.</p>
+        <p lang="en">The members who keep the conversation going, across countries.</p>
+      </div>
+      <div class="car-fleches">
+        <button type="button" class="car-prec" aria-controls="carVoix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="sr">Précédent</span></button>
+        <button type="button" class="car-suiv" aria-controls="carVoix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span class="sr">Suivant</span></button>
+      </div>
+    </div>
+    <div class="carrousel voix-car" id="carVoix" data-carrousel aria-roledescription="carrousel" aria-label="Membres engagés dans les débats">
+      <ol class="car-piste" tabindex="0">
+        {% for m in voix %}
+        <li class="car-item" style="--i:{{ forloop.counter0 }}">
+          {% if m.token %}<a class="membre" href="{% url 'profil_expert_public' m.token %}">{% else %}<div class="membre">{% endif %}
+            <span class="membre-pt{% if m.signes %} signe{% endif %}">{% if m.photo %}<img src="{{ m.photo }}" alt="" width="96" height="96" loading="lazy" decoding="async">{% else %}<span class="ini">{{ m.initiales }}</span>{% endif %}</span>
+            <b>{{ m.nom }}</b>
+            {% if m.profil %}<small>{{ m.profil|truncatechars:40 }}</small>{% endif %}
+            {% if m.pays %}<small class="pays">{{ m.pays }}</small>{% endif %}
+            <span class="membre-chiffres">
+              <span><b>{{ m.nb }}</b> <span lang="fr">débat{{ m.nb|pluralize }}</span><span lang="en">debate{{ m.nb|pluralize }}</span></span>
+              {% if m.signes %}<span class="or"><b>{{ m.signes }}</b> <span lang="fr">synthèse{{ m.signes|pluralize }} co-signée{{ m.signes|pluralize }}</span><span lang="en">co-signed</span></span>{% endif %}
+            </span>
+          {% if m.token %}</a>{% else %}</div>{% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+      <div class="car-bas"><div class="car-points" role="group" aria-label="Choisir une page"></div></div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ACTUALITÉS -->
+  <section id="actualites" class="bloc" aria-labelledby="actus-title">
+    <div class="section-head rv">
+      <div>
+        <h2 id="actus-title"><span lang="fr">Actualités</span><span lang="en">News</span></h2>
+        <p lang="fr">Ce que publient l'équipe et les membres de MEAL Afrique.</p>
+        <p lang="en">What the MEAL Afrique team and members publish.</p>
+      </div>
+    </div>
+    {% if actualites %}
+    {% if rubriques_actu|length > 1 %}
+    <div class="chips rv" role="group" aria-label="Filtrer par rubrique">
+      <button type="button" data-rub="" aria-pressed="true"><span lang="fr">Toutes</span><span lang="en">All</span></button>
+      {% for r in rubriques_actu %}<button type="button" data-rub="{{ r.pk }}" aria-pressed="false">{{ r }}</button>{% endfor %}
+    </div>
+    {% endif %}
+    <div class="actus" id="actus">
+      {% for a in actualites %}
+      <a class="acard rv{% if forloop.first %} a-la-une{% endif %}" style="--d:{{ forloop.counter0 }}" href="{% url 'acticle-detail' a.slug %}" data-rub="{{ a.rubrique_id|default:'' }}">
+        <span class="img r32">
+          {% if a.vignette_url %}
+          {% if forloop.first %}
+          <img src="{{ a.image_url }}" srcset="{{ a.vignette_url }} 640w, {{ a.image_url }} 1600w" sizes="(min-width:900px) 720px, 100vw" alt="" width="1600" height="1067" decoding="async">
+          {% else %}
+          <img src="{{ a.vignette_url }}" alt="" width="640" height="427" loading="lazy" decoding="async">
+          {% endif %}
+          {% else %}
+          <span class="img-vide">{{ a.intitule|default:"M"|slice:":1" }}</span>
+          {% endif %}
+        </span>
+        <span class="txt">
+          {% if a.date %}<time datetime="{{ a.date|date:'Y-m-d' }}">{{ a.date|date:"j F Y" }}</time>{% endif %}
+          <h3>{{ a.intitule|default:"Sans titre" }}</h3>
+          {% if a.description %}<p>{{ a.description|striptags|truncatewords:28 }}</p>{% endif %}
+          {% if a.rubrique %}<span class="rub">{{ a.rubrique }}</span>{% endif %}
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="rien"><span lang="fr">Aucune actualité publiée pour le moment.</span><span lang="en">No news published yet.</span></p>
+    {% endif %}
+  </section>
+
+  <!-- À PROPOS : ← corrigé, chiffres réels (tous les membres inscrits) -->
   <section id="a-propos" class="about" aria-labelledby="about-title">
-    <div class="about-text">
+    <div class="about-text rv">
       <span class="kicker"><span lang="fr">Qui sommes-nous</span><span lang="en">Who we are</span></span>
-      <h2 id="about-title" lang="fr">Une communauté de pratique, du Sahel à l'Afrique australe.</h2>
-      <h2 lang="en">A community of practice, from the Sahel to Southern Africa.</h2>
+      <h2 id="about-title"><span lang="fr">Une communauté de pratique, du Sahel à l'Afrique australe.</span><span lang="en">A community of practice, from the Sahel to Southern Africa.</span></h2>
       <p lang="fr">MEAL Afrique rassemble les praticiens, chercheurs et décideurs du Suivi, de l'Évaluation, de la Redevabilité et de l'Apprentissage. Ensemble, ils débattent de façon structurée, co-signent des publications et partagent des outils pour professionnaliser le MEAL sur le continent.</p>
       <p lang="en">MEAL Afrique brings together practitioners, researchers and decision-makers in Monitoring, Evaluation, Accountability and Learning. Together they hold structured debates, co-author publications and share tools to professionalise MEAL across the continent.</p>
       <ul class="about-facts">
@@ -158,35 +333,27 @@
         <li><span lang="fr">Outils OPERAPLUS</span><span lang="en">OPERAPLUS tools</span></li>
       </ul>
     </div>
-
-    <!-- CHIFFRES D'EXEMPLE : remplacer data-count, --w et les pourcentages par les valeurs réelles (la somme des deux parts doit faire 100) -->
-    <div class="about-stats" aria-label="Chiffres clés de la communauté">
+    <div class="about-stats rv" style="--d:1" aria-label="Chiffres clés de la communauté">
       <div class="stat-total">
-        <b class="stat-num" data-count="1248"><span lang="fr">1 248</span><span lang="en">1,248</span></b>
-        <span class="stat-label"><span lang="fr">membres inscrits</span><span lang="en">registered members</span></span>
+        <b class="stat-num" data-compte="{{ stats.total_membres }}">{{ stats.total_membres }}</b>
+        <span class="stat-label"><span lang="fr">membre{{ stats.total_membres|pluralize }} inscrit{{ stats.total_membres|pluralize }}</span><span lang="en">registered member{{ stats.total_membres|pluralize }}</span></span>
       </div>
-
+      {% with g=stats.genre_tous %}
+      {% if g.femmes or g.hommes %}
       <div class="gender">
         <h3><span lang="fr">Répartition par genre</span><span lang="en">Gender split</span></h3>
-        <div class="g-bar" role="img" aria-label="Femmes 46 %, Hommes 54 %">
-          <i class="g-f" style="--w:46%"></i><i class="g-m" style="--w:54%"></i>
+        <div class="g-bar" role="img" aria-label="Femmes {{ g.pct_f }} %, Hommes {{ g.pct_h }} %">
+          <i class="g-f" style="--w:{{ g.pct_f }}%"></i><i class="g-m" style="--w:{{ g.pct_h }}%"></i>
         </div>
         <div class="g-legend">
-          <div class="g-f">
-            <b>46 %</b>
-            <span lang="fr">Femmes</span><span lang="en">Women</span>
-            <small><span data-count-n="574"><span lang="fr">574</span><span lang="en">574</span></span> <span lang="fr">membres</span><span lang="en">members</span></small>
-          </div>
-          <div class="g-m">
-            <b>54 %</b>
-            <span lang="fr">Hommes</span><span lang="en">Men</span>
-            <small><span data-count-n="674"><span lang="fr">674</span><span lang="en">674</span></span> <span lang="fr">membres</span><span lang="en">members</span></small>
-          </div>
+          <div class="g-f"><b>{{ g.pct_f }} %</b><span lang="fr">Femmes</span><span lang="en">Women</span><small>{{ g.femmes }} <span lang="fr">membre{{ g.femmes|pluralize }}</span><span lang="en">member{{ g.femmes|pluralize }}</span></small></div>
+          <div class="g-m"><b>{{ g.pct_h }} %</b><span lang="fr">Hommes</span><span lang="en">Men</span><small>{{ g.hommes }} <span lang="fr">membre{{ g.hommes|pluralize }}</span><span lang="en">member{{ g.hommes|pluralize }}</span></small></div>
         </div>
       </div>
+      {% endif %}
+      {% endwith %}
     </div>
   </section>
-
 
 <style>
 /* ───── Ajout : « MEAL Afrique en chiffres » (autonome, préfixe ms-) ───── */
@@ -502,29 +669,31 @@ html:not(.js) .ms-rv{opacity:1;transform:none}
   drawMap();
 })();
 </script>
-  <!-- INSIGHTS -->
-  <section id="insights" aria-labelledby="insights-title">
-    <div class="section-head">
-      <h2 id="insights-title">MEAL Afrique Insights</h2>
+
+
+  <!-- INSIGHTS (publications vendues sur la boutique : pas encore dans la base, contenu inchangé) -->
+  <section id="insights" class="bloc" aria-labelledby="insights-title">
+    <div class="section-head rv">
+      <div><span class="kicker"><span lang="fr">Publications</span><span lang="en">Publications</span></span><h2 id="insights-title">MEAL Afrique <em>Insights</em></h2></div>
       <a href="https://xvaljaai.mychariow.shop" target="_blank" rel="noopener"><span lang="fr">Boutique</span><span lang="en">Shop</span> →</a>
     </div>
     <div class="grid3">
-      <a class="card issue" href="https://xvaljaai.mychariow.shop" target="_blank" rel="noopener">
-        <span class="num">010</span>
+      <a class="card issue rv" href="https://xvaljaai.mychariow.shop" target="_blank" rel="noopener">
+        <span class="num">N°010</span>
         <h3 lang="fr">La redevabilité, au-delà du rapport</h3><h3 lang="en">Accountability, beyond reporting</h3>
         <p lang="fr">Ce que la communauté a retenu de son débat sur la redevabilité envers les populations et les bailleurs.</p>
         <p lang="en">What the community took from its debate on accountability to communities and donors.</p>
         <span class="more"><span lang="fr">Voir en boutique</span><span lang="en">View in shop</span> →</span>
       </a>
-      <a class="card issue" href="https://xvaljaai.mychariow.shop" target="_blank" rel="noopener">
-        <span class="num">009</span>
+      <a class="card issue rv" style="--d:1" href="https://xvaljaai.mychariow.shop" target="_blank" rel="noopener">
+        <span class="num">N°009</span>
         <h3 lang="fr">La Smart Triple Contrainte</h3><h3 lang="en">The Smart Triple Constraint</h3>
         <p lang="fr">Coût, délai, qualité : relire le triangle de gestion de projet avec les lunettes du MEAL.</p>
         <p lang="en">Cost, time, quality: rereading the project triangle through a MEAL lens.</p>
         <span class="more"><span lang="fr">Voir en boutique</span><span lang="en">View in shop</span> →</span>
       </a>
-      <a class="card issue" href="https://xvaljaai.mychariow.shop" target="_blank" rel="noopener">
-        <span class="num">008</span>
+      <a class="card issue rv" style="--d:2" href="https://xvaljaai.mychariow.shop" target="_blank" rel="noopener">
+        <span class="num">N°008</span>
         <h3 lang="fr">Indicateurs : mesurer ce qui compte</h3><h3 lang="en">Indicators: measuring what matters</h3>
         <p lang="fr">Construction, pondération et usage des indicateurs dans les projets de développement.</p>
         <p lang="en">Building, weighting and using indicators in development projects.</p>
@@ -534,50 +703,40 @@ html:not(.js) .ms-rv{opacity:1;transform:none}
   </section>
 
   <!-- OPERAPLUS -->
-  <section id="operaplus" class="opera" aria-labelledby="opera-title">
+  <section id="operaplus" class="opera rv" aria-labelledby="opera-title">
     <div class="opera-intro">
       <span class="kicker">OPERAPLUS</span>
-      <h2 id="opera-title" lang="fr">La plateforme <span>PMEAL</span> de la communauté</h2>
-      <h2 lang="en">The community's <span>PMEAL</span> platform</h2>
+      <h2 id="opera-title"><span lang="fr" style="font-style:normal;font-weight:900;color:inherit">La plateforme <span>PMEAL</span> de la communauté</span><span lang="en" style="font-style:normal;font-weight:900;color:inherit">The community's <span>PMEAL</span> platform</span></h2>
       <p lang="fr">Inscription, badge de membre, outils de diagnostic et planification assistée : OPERAPLUS est la colonne vertébrale numérique de MEAL Afrique.</p>
       <p lang="en">Registration, member badge, diagnostic tools and assisted planning: OPERAPLUS is MEAL Afrique's digital backbone.</p>
-      <a href="https://meal-afrique.operaplus.org" class="btn btn-gold" target="_blank" rel="noopener"><span lang="fr">Accéder à OPERAPLUS</span><span lang="en">Open OPERAPLUS</span> →</a>
+      <a href="https://meal-afrique.operaplus.org" class="btn btn-navy" target="_blank" rel="noopener"><span lang="fr">Accéder à OPERAPLUS</span><span lang="en">Open OPERAPLUS</span> →</a>
     </div>
     <div class="tools">
-      <div class="tool">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h4M6 17h6"/></svg></div>
-        <h3 lang="fr">Badge de membre</h3><h3 lang="en">Member badge</h3>
-        <p lang="fr">Votre identité professionnelle MEAL, vérifiable.</p><p lang="en">Your verifiable MEAL professional identity.</p>
-      </div>
-      <div class="tool">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
-        <h3 lang="fr">Diagnostic organisationnel</h3><h3 lang="en">Organisational diagnosis</h3>
-        <p lang="fr">PESTEL, Kast & Rosenzweig et SWOT générée automatiquement.</p><p lang="en">PESTEL, Kast & Rosenzweig and auto-generated SWOT.</p>
-      </div>
-      <div class="tool">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="17" r="3"/></svg></div>
-        <h3 lang="fr">Planification en 10 étapes</h3><h3 lang="en">10-step planning</h3>
-        <p lang="fr">Du diagnostic au plan de travail, avec assistance IA.</p><p lang="en">From diagnosis to workplan, AI-assisted.</p>
-      </div>
-      <div class="tool">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
-        <h3 lang="fr">Cartographie des experts</h3><h3 lang="en">Expert mapping</h3>
-        <p lang="fr">Rendre visibles les compétences MEAL à travers le continent.</p><p lang="en">Making MEAL skills visible across the continent.</p>
-      </div>
+      <div class="tool"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h4M6 17h6"/></svg></div>
+        <h3 lang="fr">Badge de membre</h3><h3 lang="en">Member badge</h3><p lang="fr">Votre identité professionnelle MEAL, vérifiable.</p><p lang="en">Your verifiable MEAL professional identity.</p></div>
+      <div class="tool"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
+        <h3 lang="fr">Diagnostic organisationnel</h3><h3 lang="en">Organisational diagnosis</h3><p lang="fr">PESTEL, Kast &amp; Rosenzweig et SWOT générée automatiquement.</p><p lang="en">PESTEL, Kast &amp; Rosenzweig and auto-generated SWOT.</p></div>
+      <div class="tool"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="17" r="3"/></svg></div>
+        <h3 lang="fr">Planification en 10 étapes</h3><h3 lang="en">10-step planning</h3><p lang="fr">Du diagnostic au plan de travail, avec assistance IA.</p><p lang="en">From diagnosis to workplan, AI-assisted.</p></div>
+      <div class="tool"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+        <h3 lang="fr">Cartographie des experts</h3><h3 lang="en">Expert mapping</h3><p lang="fr">{{ stats.experts_valides }} expert{{ stats.experts_valides|pluralize }} cartographié{{ stats.experts_valides|pluralize }} dans {{ stats.pays_total }} pays.</p><p lang="en">{{ stats.experts_valides }} mapped expert{{ stats.experts_valides|pluralize }} in {{ stats.pays_total }} countr{{ stats.pays_total|pluralize:"y,ies" }}.</p></div>
     </div>
   </section>
 
-  <!-- APPEL À L'ACTION -->
-  <section id="communaute" class="cta" aria-labelledby="cta-title">
-    <div>
-      <span class="kicker"><span lang="fr">Réseau actif - Praticiens S&E, chercheurs, décideurs</span><span lang="en">Active network - M&E practitioners, researchers, decision-makers</span></span>
-      <h2 id="cta-title" lang="fr">Professionnalisons ensemble le <em>MEAL</em> en Afrique.</h2>
-      <h2 lang="en">Let's professionalise <em>MEAL</em> in Africa, together.</h2>
-      <p lang="fr">En rejoignant MEAL Afrique via OPERAPLUS, vous prenez part aux débats structurés, co-signez les publications et gagnez en visibilité auprès des acteurs du secteur.</p>
-      <p lang="en">By joining MEAL Afrique through OPERAPLUS, you take part in structured debates, co-author publications and gain visibility across the sector.</p>
+  <!-- COMMUNAUTÉ -->
+  <section id="communaute" class="cta rv" aria-labelledby="cta-title">
+    <div style="position:relative">
+      <span class="kicker"><span lang="fr">Réseau actif · praticiens S&amp;E, chercheurs, décideurs</span><span lang="en">Active network · M&amp;E practitioners, researchers, decision-makers</span></span>
+      <h2 id="cta-title"><span lang="fr">Professionnalisons ensemble le <em>MEAL</em> en Afrique.</span><span lang="en">Let's professionalise <em>MEAL</em> in Africa, together.</span></h2>
+      <p lang="fr">Déjà <b>{{ stats.total_membres }}</b> membre{{ stats.total_membres|pluralize }}. En rejoignant MEAL Afrique via OPERAPLUS, vous prenez part aux débats structurés, co-signez les publications et gagnez en visibilité auprès des acteurs du secteur.</p>
+      <p lang="en">Already <b>{{ stats.total_membres }}</b> member{{ stats.total_membres|pluralize }}. By joining MEAL Afrique through OPERAPLUS, you take part in structured debates, co-author publications and gain visibility across the sector.</p>
       <div class="cta-actions">
-        <a href="{% url 'Inscription-meal-afrique' %}" class="btn btn-navy"><span lang="fr">S'inscrire maintenant</span><span lang="en">Sign up now</span> →</a>
-        <span class="note"><span lang="fr">Adhésion gratuite - badge membre inclus</span><span lang="en">Free membership - member badge included</span></span>
+        {% if membre %}
+        <a href="{% url 'Information-members' %}" class="btn btn-gold"><span lang="fr">Aller à mon espace</span><span lang="en">Go to my space</span> →</a>
+        {% else %}
+        <a href="{% url 'Inscription-meal-afrique' %}" class="btn btn-gold"><span lang="fr">S'inscrire maintenant</span><span lang="en">Sign up now</span> →</a>
+        <span class="note"><span lang="fr">Adhésion gratuite, badge de membre inclus</span><span lang="en">Free membership, member badge included</span></span>
+        {% endif %}
       </div>
     </div>
     <ul class="perks">
@@ -588,52 +747,4 @@ html:not(.js) .ms-rv{opacity:1;transform:none}
     </ul>
   </section>
 
-</main>
-
-<!-- PIED DE PAGE -->
-<footer>
-  <div class="wrap">
-    <div class="foot">
-      <div class="foot-brand">
-        <strong>MEAL Afrique</strong>
-        <p lang="fr">Communauté panafricaine de pratique en Suivi, Évaluation, Redevabilité et Apprentissage. Plateforme : OPERAPLUS.</p>
-        <p lang="en">Pan-African community of practice in Monitoring, Evaluation, Accountability and Learning. Platform: OPERAPLUS.</p>
-      </div>
-      <div>
-        <h5><span lang="fr">Rubriques</span><span lang="en">Sections</span></h5>
-        <ul>
-          <li><a href="#une"><span lang="fr">Débats</span><span lang="en">Debates</span></a></li>
-          <li><a href="#insights">Insights</a></li>
-          <li><a href="#operaplus">OPERAPLUS</a></li>
-          <li><a href="#communaute"><span lang="fr">Communauté</span><span lang="en">Community</span></a></li>
-        </ul>
-      </div>
-      <div>
-        <h5><span lang="fr">Assistance</span><span lang="en">Support</span></h5>
-        <ul>
-          <li><a href="https://wa.me/237699072561" target="_blank" rel="noopener">WhatsApp +237 699 072 561</a></li>
-          <li><a href="mailto:beininfoplus@operaplus.org">beininfoplus@operaplus.org</a></li>
-          <li><a href="https://operaplus.org" target="_blank" rel="noopener">operaplus.org</a></li>
-        </ul>
-      </div>
-      <div>
-        <h5>Newsletter</h5>
-        <p lang="fr" style="margin-bottom:12px">Recevez chaque numéro de MEAL Afrique Insights sur LinkedIn.</p>
-        <p lang="en" style="margin-bottom:12px">Get every MEAL Afrique Insights issue on LinkedIn.</p>
-        <div class="newsletter">
-          <a class="btn btn-gold" href="https://www.linkedin.com/newsletters/meal-afrique-insights-7461239031906025472" target="_blank" rel="noopener"><span lang="fr">S'abonner</span><span lang="en">Subscribe</span> →</a>
-        </div>
-      </div>
-    </div>
-    <div class="legal">
-      <span>© 2026 MEAL Afrique - OPERAPLUS / BeINfos+</span>
-      <span><span lang="fr">Transparence & données</span><span lang="en">Transparency & data</span></span>
-    </div>
-  </div>
-</footer>
-
-<button type="button" class="to-top" id="toTop" aria-label="Retour en haut / Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-
-<script src="{%static 'js/index.js'%}"></script>
-</body>
-</html>
+{% endblock %}

@@ -6,69 +6,70 @@
 {% load static %}
 <title>Connexion administrateur - MEAL Afrique</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#17143D">
+<meta name="referrer" content="same-origin">
+<meta name="theme-color" content="#0D2B5C">{% comment %} ← corrigé : couleur de l'espace admin {% endcomment %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+{% comment %} ← corrigé : mêmes polices que le reste de l'espace admin (au lieu de quatre familles différentes) {% endcomment %}
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" type="text/css" href="{%static 'css/login.css'%}">
 </head>
 <body>
 
-<!-- ═════════ Le sceau ═════════ -->
+{% comment %}
+  ← corrigé : le sceau animé (anneau de texte qui tourne, cadenas, motifs) et les slogans ont été retirés.
+  Le panneau de gauche dit simplement où l'on est et comment se connecter.
+{% endcomment %}
 <aside class="vault">
   <a href="/" class="brand">
-    <img src="{% static 'img/logoOfficiel.jpg' %}" alt="" onerror="this.outerHTML='<span class=&quot;mk&quot;></span>'">
+    <img src="{% static 'img/logoOfficiel.jpg' %}" alt="" width="40" height="40">
     <span><b>MEAL Afrique</b><small>Administration</small></span>
   </a>
 
-  <div class="seal seal-in" id="seal" aria-hidden="true">
-    <svg viewBox="0 0 400 400">
-      <defs>
-        <path id="ringPath" d="M200,200 m-178,0 a178,178 0 1,1 356,0 a178,178 0 1,1 -356,0"/>
-        <pattern id="bg" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 6h24M0 18h24" stroke="#EBA35E" stroke-width=".8" opacity=".35"/><circle cx="12" cy="12" r="1.2" fill="#EBA35E" opacity=".4"/></pattern>
-      </defs>
-      <g class="r-spin"><text class="ring-text"><textPath href="#ringPath" textLength="1110">MEAL AFRIQUE · ADMINISTRATION · ACCÈS SÉCURISÉ · OPERAPLUS · CODE UNIQUE · MEAL AFRIQUE · ADMINISTRATION ·</textPath></text></g>
-      <g class="r-spin-rev"><circle cx="200" cy="200" r="156" fill="none" stroke="#EBA35E" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="2 9"/></g>
-      <g id="segs"></g>
-      <circle class="core" cx="200" cy="200" r="104"/>
-      <circle cx="200" cy="200" r="104" fill="url(#bg)"/>
-      <path class="lock-shackle" d="M178 196v-22a22 22 0 0 1 44 0v22"/>
-      <rect class="lock-body" x="164" y="192" width="72" height="56" rx="12"/>
-      <circle class="lock-hole" cx="200" cy="214" r="7"/><rect class="lock-hole" x="197" y="216" width="6" height="16" rx="3"/>
-    </svg>
+  <div class="motto">
+    <p>Espace réservé à l'équipe qui gère les actualités, les débats et les membres de MEAL Afrique.</p>
+    <ol>
+      <li>Saisissez votre adresse e-mail d'administrateur.</li>
+      <li>Recopiez le code à 6 chiffres reçu par e-mail (valable 10 minutes).</li>
+      <li>Vous arrivez sur le tableau de bord.</li>
+    </ol>
   </div>
 
-  <div class="motto">
-    <p>Les clés du réseau <span>MEAL Afrique</span>, entre de bonnes mains.</p>
-    <ul><li>Accès restreint</li><li>Code à usage unique</li><li>Connexions journalisées</li></ul>
-  </div>
+  <a href="/" class="back">← Retour au site</a>
 </aside>
 
-<!-- ═════════ Le formulaire ═════════ -->
 <main class="panel">
   <div class="wrap">
-    {% csrf_token %}
 
     <div class="head" id="head">
-      <div class="counter"><b id="stepNum">01</b><i>/ 02</i><span id="stepName">Identification</span></div>
-      <h1 id="title">Connexion<em>administrateur</em></h1>
-      <p class="lead" id="lead">Saisissez votre email. Nous vous envoyons un code à usage unique pour ouvrir le coffre.</p>
+      <div class="counter">Étape <b id="stepNum">1</b><i> sur 2</i> · <span id="stepName">Identification</span></div>
+      <h1 id="title" tabindex="-1">Connexion administrateur</h1>
+      <p class="lead" id="lead">Saisissez votre e-mail : nous vous envoyons un code à usage unique.</p>
     </div>
+
+    <noscript><p class="msg err">Cette page a besoin de JavaScript pour fonctionner. Activez-le puis rechargez la page.</p></noscript>
 
     <!-- Étape 1 : email -->
     <form class="step" id="stepEmail" novalidate>
       {%csrf_token%}
-      <label class="lbl" for="adminEmail">Email administrateur</label>
+      <label class="lbl" for="adminEmail">Adresse e-mail</label>
       <div class="line" id="emailLine">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7 10-7"/></svg>
-        <input type="email" id="adminEmail" name="email" placeholder="administrateur@operaplus.org" autocomplete="username email" inputmode="email" required autofocus>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7 10-7"/></svg>
+        <input type="email" id="adminEmail" name="email" placeholder="prenom.nom@mealafrique.org" autocomplete="username email" inputmode="email" spellcheck="false" autocapitalize="off" maxlength="254" required autofocus aria-describedby="emailMsg">
       </div>
       <div class="msg" id="emailMsg" role="alert" aria-live="polite"></div>
+
+      {% comment %} ← ajout : se souvenir de moi {% endcomment %}
+      <label class="remember" for="rememberMe">
+        <input type="checkbox" id="rememberMe" name="remember">
+        <span><b>Se souvenir de moi</b><small>Garde votre e-mail et votre connexion 14 jours sur cet appareil. À ne pas cocher sur un ordinateur partagé.</small></span>
+      </label>
+
       <button type="submit" class="btn" id="sendBtn">
         <span>Recevoir mon code</span>
-        <span class="go"><span class="spin"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <span class="go"><span class="spin"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </button>
-      <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 4.5 3.2 8.3 8 9 4.8-.7 8-4.5 8-9V6l-8-3z"/></svg>Réservé aux administrateurs de MEAL Afrique et d'OPERAPLUS. Chaque tentative est enregistrée.</p>
+      <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.2 8.3 8 9 4.8-.7 8-4.5 8-9V6l-8-3z"/></svg>Réservé aux administrateurs de MEAL Afrique et d'OPERAPLUS. Les connexions sont enregistrées.</p>
     </form>
 
     <!-- Étape 2 : code -->
@@ -87,19 +88,19 @@
       <div class="msg" id="codeMsg" role="alert" aria-live="polite"></div>
       <button type="submit" class="btn" id="verifyBtn" disabled>
         <span>Ouvrir l'espace admin</span>
-        <span class="go"><span class="spin"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <span class="go"><span class="spin"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </button>
       <div class="alt">
-        <button type="button" class="link" id="changeEmail">← Changer d'email</button>
+        <button type="button" class="link" id="changeEmail">← Changer d'e-mail</button>
         <span>Rien reçu ? <button type="button" class="link" id="resendBtn" disabled>Renvoyer</button> <span class="timer" id="timer"></span></span>
       </div>
-      <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>Valable 10 minutes. Vérifiez vos courriers indésirables. Ne communiquez jamais ce code, même à l'équipe OPERAPLUS.</p>
+      <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span>Valable 10 minutes<span id="validUntil"></span>. Vérifiez vos courriers indésirables. Ne communiquez jamais ce code, même à l'équipe OPERAPLUS.</span></p>
     </form>
 
     <!-- Succès -->
-    <div class="done" id="stepDone" hidden>
-      <span class="badge"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Code validé</span>
-      <div class="bar"><i></i></div>
+    <div class="done" id="stepDone" hidden role="status">
+      <span class="badge"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Code validé</span>
+      <p class="help">Ouverture du tableau de bord… <a href="/dashboard/" id="doneLink">Cliquez ici</a> si rien ne se passe.</p>
     </div>
 
     <p class="foot"><b>MEAL Afrique</b> · © 2026 OPERAPLUS / BeINfos+</p>
@@ -110,8 +111,10 @@
 document.addEventListener('DOMContentLoaded', () => {
     // ── Endpoints Django ──
     const URL_SEND   = "/admin-auth/send-code/";    // POST {email}
-    const URL_VERIFY = "/admin-auth/verify-code/";  // POST {email, code}
+    const URL_VERIFY = "/admin-auth/verify-code/";  // POST {email, code, remember, next}
     const RESEND_DELAY = 60;
+    const CODE_MINUTES = 10;                        // ← ajout : même durée que côté serveur
+    const MEMO = "meal-admin-email";                // ← ajout : e-mail gardé si « Se souvenir de moi »
 
     // ── Éléments DOM ──
     const $ = s => document.querySelector(s);
@@ -120,26 +123,41 @@ document.addEventListener('DOMContentLoaded', () => {
     const stepEmail = $('#stepEmail'), stepCode = $('#stepCode'), stepDone = $('#stepDone');
     const emailIn = $('#adminEmail'), boxes = [...document.querySelectorAll('#otp input')];
     const sendBtn = $('#sendBtn'), verifyBtn = $('#verifyBtn'), resendBtn = $('#resendBtn');
-    
-    let userEmail = "", timerId = null;
+    const rememberIn = $('#rememberMe');                                   // ← ajout
+    const nextUrl = new URLSearchParams(location.search).get('next') || ""; // ← ajout : page demandée avant la connexion
+
+    let userEmail = "", timerId = null, busy = false;
+
+    // ← ajout : « Se souvenir de moi » préremplit l'e-mail
+    try {
+        const memo = localStorage.getItem(MEMO);
+        if (memo) { emailIn.value = memo; rememberIn.checked = true; }
+    } catch (e) {}
 
     // ── Fonction utilitaire Fetch ──
     async function sendRequest(url, payload) {
-        const response = await fetch(url, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRFToken": csrfToken()
-            },
-            body: JSON.stringify(payload),
-            credentials: "same-origin"
-        });
+        let response;
+        try {
+            response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken()
+                },
+                body: JSON.stringify(payload),
+                credentials: "same-origin"
+            });
+        } catch (e) {                                                       // ← ajout : pas de réseau
+            const err = new Error("Connexion internet indisponible. Vérifiez votre réseau.");
+            err.status = 0;
+            throw err;
+        }
 
         let data = {};
         try { data = await response.json(); } catch(e) {}
 
         if (!response.ok) {
-            const err = new Error(data.error || "Erreur serveur");
+            const err = new Error(data.error || data.message || "");
             err.status = response.status;
             throw err;
         }
@@ -152,64 +170,89 @@ document.addEventListener('DOMContentLoaded', () => {
         el.className = "msg " + (text ? (isError ? "err" : "ok") : "");
     }
 
+    function setBusy(btn, on) {                                             // ← ajout : bouton « en cours », pas de double envoi
+        busy = on;
+        btn.classList.toggle('loading', on);
+        btn.setAttribute('aria-busy', on ? 'true' : 'false');
+    }
+
     function switchStep(stepName) {
         stepEmail.hidden = (stepName !== 'email');
         stepCode.hidden = (stepName !== 'code');
         stepDone.hidden = (stepName !== 'done');
 
         if (stepName === 'code') {
-            $('#stepNum').textContent = "02";
+            $('#stepNum').textContent = "2";
             $('#stepName').textContent = "Vérification";
-            $('#title').innerHTML = 'Votre code<em>à six chiffres</em>';
-            $('#lead').innerHTML = `Envoyé à <strong>${userEmail}</strong>. Saisissez-le ci-dessous.`;
+            $('#title').textContent = 'Saisissez votre code';
+            // ← corrigé : l'e-mail tapé était inséré tel quel dans la page (innerHTML) ; il est maintenant affiché comme du texte
+            const lead = $('#lead');
+            lead.textContent = "Si ";
+            const b = document.createElement('strong'); b.textContent = userEmail;
+            lead.append(b, " correspond à un compte administrateur, un code à 6 chiffres vient d'y être envoyé.");
         } else if (stepName === 'email') {
-            $('#stepNum').textContent = "01";
+            $('#stepNum').textContent = "1";
             $('#stepName').textContent = "Identification";
-            $('#title').innerHTML = 'Connexion<em>administrateur</em>';
-            $('#lead').textContent = "Saisissez votre email. Nous vous envoyons un code à usage unique.";
+            $('#title').textContent = 'Connexion administrateur';
+            $('#lead').textContent = "Saisissez votre e-mail : nous vous envoyons un code à usage unique.";
         } else if (stepName === 'done') {
-            $('#stepNum').textContent = "02";
+            $('#stepNum').textContent = "2";
             $('#stepName').textContent = "Accès accordé";
-            $('#title').innerHTML = 'Bienvenue<em>dans le coffre</em>';
-            $('#lead').textContent = "Identité vérifiée. Ouverture du tableau de bord...";
+            $('#title').textContent = 'Connexion réussie';
+            $('#lead').textContent = "Identité vérifiée.";
         }
+        $('#title').focus({ preventScroll: true });                          // ← ajout : lecteurs d'écran annoncent la nouvelle étape
     }
 
     // ── Étape 1 : Demande du code ──
     async function handleSendCode(isResend = false) {
+        if (busy) return;
         const email = emailIn.value.trim();
         const msgEl = isResend ? $('#codeMsg') : $('#emailMsg');
 
-        if (!email || !email.includes('@')) {
-            showMsg($('#emailMsg'), "Veuillez saisir une adresse email valide.");
+        if (!email || !emailIn.checkValidity()) {                             // ← corrigé : vraie vérification du format
+            showMsg($('#emailMsg'), "Veuillez saisir une adresse e-mail valide.");
+            $('#emailLine').classList.add('bad');
+            emailIn.setAttribute('aria-invalid', 'true');
             emailIn.focus();
             return;
         }
+        $('#emailLine').classList.remove('bad');
+        emailIn.removeAttribute('aria-invalid');
 
         showMsg(msgEl, "");
         const activeBtn = isResend ? resendBtn : sendBtn;
         activeBtn.disabled = true;
+        setBusy(activeBtn, true);
 
         try {
             await sendRequest(URL_SEND, { email });
             userEmail = email;
-            
+            try {                                                           // ← ajout
+                if (rememberIn.checked) localStorage.setItem(MEMO, email);
+                else localStorage.removeItem(MEMO);
+            } catch (e) {}
+
             if (!isResend) {
                 switchStep('code');
             } else {
-                showMsg($('#codeMsg'), "Un nouveau code a été envoyé.", false);
+                showMsg($('#codeMsg'), "Un nouveau code a été envoyé. L'ancien ne marche plus.", false);
             }
-            
+
             resetOtpInputs();
             startResendTimer();
+            showValidUntil();
             boxes[0].focus();
         } catch (err) {
-            let errorText = "Envoi impossible. Réessayez.";
-            if (err.status === 429) errorText = "Trop de tentatives. Patientez quelques minutes.";
-            if (err.status === 403 || err.status === 404) errorText = "Cet email n'a pas d'accès administrateur.";
-            
+            let errorText = err.message || "Envoi impossible. Réessayez.";
+            if (err.status === 429) errorText = "Trop de demandes. Patientez 15 minutes avant de réessayer.";
+            if (err.status === 403) errorText = "Session expirée : rechargez la page puis réessayez.";
+            if (err.status === 503) errorText = "L'envoi d'e-mail est momentanément indisponible. Réessayez dans quelques minutes.";
+
             showMsg(msgEl, errorText);
             activeBtn.disabled = false;
+        } finally {
+            setBusy(activeBtn, false);
         }
     }
 
@@ -223,20 +266,29 @@ document.addEventListener('DOMContentLoaded', () => {
         clearInterval(timerId);
         let left = RESEND_DELAY;
         resendBtn.disabled = true;
+        $('#timer').textContent = `dans ${left} s`;
 
         timerId = setInterval(() => {
+            left--;
             $('#timer').textContent = left > 0 ? `dans ${left} s` : "";
-            if (--left < 0) {
+            if (left <= 0) {
                 clearInterval(timerId);
                 resendBtn.disabled = false;
             }
         }, 1000);
     }
 
+    function showValidUntil() {                                             // ← ajout : heure limite du code
+        const fin = new Date(Date.now() + CODE_MINUTES * 60000);
+        $('#validUntil').textContent = ` (jusqu'à ${fin.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })})`;
+    }
+
     resendBtn.addEventListener('click', () => handleSendCode(true));
 
     $('#changeEmail').addEventListener('click', () => {
         clearInterval(timerId);
+        $('#timer').textContent = "";
+        showMsg($('#codeMsg'), "");
         switchStep('email');
         emailIn.focus();
     });
@@ -248,29 +300,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function resetOtpInputs() {
         boxes.forEach(b => b.value = "");
+        $('#codeValue').value = "";
         verifyBtn.disabled = true;
     }
 
     boxes.forEach((box, idx) => {
-        // Gestion de la saisie d'un chiffre
         box.addEventListener('input', (e) => {
             const val = e.target.value.replace(/\D/g, '');
-            e.target.value = val ? val[0] : '';
-
-            if (val && idx < boxes.length - 1) {
-                boxes[idx + 1].focus();
+            if (val.length > 1) {                                           // ← ajout : remplissage automatique du code par le téléphone
+                val.slice(0, 6).split('').forEach((c, i) => { if (boxes[i]) boxes[i].value = c; });
+            } else {
+                e.target.value = val ? val[0] : '';
+                if (val && idx < boxes.length - 1) boxes[idx + 1].focus();
             }
 
             verifyBtn.disabled = getEnteredCode().length !== 6;
             showMsg($('#codeMsg'), "");
 
-            // Soumission automatique quand les 6 chiffres sont saisis
             if (getEnteredCode().length === 6) {
                 handleVerifyCode();
             }
         });
 
-        // Navigation au clavier (Retour / Flèches)
         box.addEventListener('keydown', (e) => {
             if (e.key === 'Backspace' && !box.value && idx > 0) {
                 boxes[idx - 1].focus();
@@ -281,7 +332,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Support du Copier-Coller complet
+        box.addEventListener('focus', () => box.select());                    // ← ajout : retaper un chiffre le remplace
+
         box.addEventListener('paste', (e) => {
             e.preventDefault();
             const pastedData = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
@@ -298,29 +350,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function handleVerifyCode() {
         const code = getEnteredCode();
-        if (code.length !== 6) return;
+        if (code.length !== 6 || busy) return;
+        $('#codeValue').value = code;
 
         verifyBtn.disabled = true;
-        showMsg($('#codeMsg'), "Vérification en cours...", false);
+        setBusy(verifyBtn, true);
+        showMsg($('#codeMsg'), "Vérification en cours…", false);
 
         try {
-            const response = await sendRequest(URL_VERIFY, { email: userEmail, code });
+            const response = await sendRequest(URL_VERIFY, { email: userEmail, code, remember: rememberIn.checked, next: nextUrl });
             clearInterval(timerId);
             switchStep('done');
 
-            // Redirection après succès
-            setTimeout(() => {
-                window.location.href = response.redirect || "/dashboard/";
-            }, 1000);
+            const cible = response.redirect || "/dashboard/";
+            $('#doneLink').href = cible;
+            setTimeout(() => { window.location.assign(cible); }, 600);
 
         } catch (err) {
-            let errorText = "Code incorrect. Réessayez.";
-            if (err.status === 410) errorText = "Ce code a expiré. Demandez-en un nouveau.";
-            if (err.status === 429) errorText = "Trop d'essais. Demandez un nouveau code.";
+            // ← corrigé : le message du serveur (essais restants…) est affiché
+            let errorText = err.message || "Code incorrect. Réessayez.";
+            if (err.status === 410) errorText = "Ce code a expiré. Cliquez sur « Renvoyer » pour en recevoir un nouveau.";
+            if (err.status === 429) {
+                errorText = err.message || "Trop d'essais : ce code est annulé. Demandez-en un nouveau.";
+                clearInterval(timerId); $('#timer').textContent = ""; resendBtn.disabled = false;
+            }
+            if (err.status === 403) errorText = "Session expirée : rechargez la page puis recommencez.";
 
             showMsg($('#codeMsg'), errorText);
             resetOtpInputs();
             boxes[0].focus();
+        } finally {
+            setBusy(verifyBtn, false);
         }
     }
 

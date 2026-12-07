@@ -1,0 +1,275 @@
+{% extends 'webpages/journal_base.html' %}
+{% comment %}
+  Page publique d'un débat (vue : debat_public). ← ajout
+  Lecture pour tous ; intervention, réponse et signalement pour les membres connectés ; modération pour l'équipe.
+{% endcomment %}
+{% block titre %}Débat N°{{ debat.numero }} · {{ debat.titre }} · MEAL Afrique{% endblock %}
+{% block description %}{{ debat.resume|default:debat.description|striptags|truncatewords:30 }}{% endblock %}
+{% block og_titre %}Débat N°{{ debat.numero }} : {{ debat.titre }}{% endblock %}
+{% block og_image %}{% if debat.image_url %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ debat.image_url }}">{% endif %}{% endblock %}
+
+{% block contenu %}
+<nav class="fil-ariane" aria-label="Fil d'Ariane"><a href="{% url 'index' %}">Accueil</a><span aria-hidden="true">›</span><a href="{% url 'index' %}#debats"><span lang="fr">Débats</span><span lang="en">Debates</span></a><span aria-hidden="true">›</span><span>N°{{ debat.numero }}</span></nav>
+
+<header class="hero rv">
+  {% if debat.image_url %}<div class="hero-img" style="background-image:url('{{ debat.image_url }}')"></div>{% endif %}
+  <span class="numero" aria-hidden="true">{{ debat.numero }}</span>
+  <div class="hero-in">
+    {% if ouvert %}<span class="tag"><i></i><span lang="fr">Débat ouvert</span><span lang="en">Open debate</span></span>
+    {% else %}<span class="tag clos"><i></i><span lang="fr">Débat clos</span><span lang="en">Closed debate</span></span>{% endif %}
+    {% if not debat.is_public %}<span class="tag clos" style="margin-left:6px"><i></i>Privé (visible par l'équipe)</span>{% endif %}
+    <div class="meta"><span lang="fr">Débat N°</span><span lang="en">Debate No. </span>{{ debat.numero }}{% if debat.rubrique %} · {{ debat.rubrique|upper }}{% endif %} · {{ debat.date_creation|date:"j F Y"|upper }}</div>
+    <h1>{{ debat.titre }}</h1>
+    {% if debat.resume %}<p class="resume">{{ debat.resume }}</p>{% endif %}
+    {% if progression and progression.pct is not None %}
+    <div class="temps rv" style="--p:{{ progression.pct }}%;max-width:560px">
+      <div class="temps-bar" role="img" aria-label="Avancement du débat : {{ progression.pct }} %"><i></i></div>
+      <small><span>{{ debat.date_creation|date:"j M" }}</span><span>{{ progression.jours }} <span lang="fr">jour{{ progression.jours|pluralize }} restant{{ progression.jours|pluralize }}</span><span lang="en">day{{ progression.jours|pluralize }} left</span> · {{ debat.date_cloture|date:"j M Y" }}</span></small>
+    </div>
+    {% endif %}
+  </div>
+</header>
+
+<div class="page">
+  <article>
+    {% if debat.description %}<div class="texte rv">{{ debat.description|linebreaks }}</div>{% endif %}
+
+    {% if debat.synthese or debat.recommandations or debat.synthese_document %}
+    <section class="synthese rv" aria-labelledby="t-synthese">
+      <span class="kicker"><span lang="fr">Ce que le débat a produit</span><span lang="en">What the debate produced</span></span>
+      <h2 id="t-synthese"><span lang="fr">Synthèse</span><span lang="en">Synthesis</span></h2>
+      {% if debat.synthese %}{{ debat.synthese|linebreaks }}{% endif %}
+      {% if debat.recommandations %}<h3><span lang="fr">Recommandations</span><span lang="en">Recommendations</span></h3>{{ debat.recommandations|linebreaks }}{% endif %}
+      {% if debat.synthese_document %}
+      <a class="doc-synthese" href="{{ debat.synthese_document.url }}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        <span lang="fr">Télécharger la synthèse</span><span lang="en">Download the synthesis</span>
+      </a>
+      {% endif %}
+      {% if cosignataires %}
+      <div class="cosign">
+        <h3><span lang="fr">Co-signée par</span><span lang="en">Co-signed by</span></h3>
+        <ul>{% for c in cosignataires %}<li><span class="pt" aria-hidden="true">{% if c.photo %}<img src="{{ c.photo }}" alt="" width="30" height="30" loading="lazy">{% else %}{{ c.initiales }}{% endif %}</span>{% if c.token %}<a href="{% url 'profil_expert_public' c.token %}">{{ c.nom }}</a>{% else %}{{ c.nom }}{% endif %}{% if c.pays %} <small>{{ c.pays }}</small>{% endif %}</li>{% endfor %}</ul>
+      </div>
+      {% endif %}
+      <a class="lien-opera" href="https://meal-afrique.operaplus.org" target="_blank" rel="noopener"><span lang="fr">Retrouver les leçons apprises dans OPERAPLUS</span><span lang="en">Find the lessons learned in OPERAPLUS</span> →</a>
+    </section>
+    {% endif %}
+
+    {% if debat.position_pour and debat.position_contre %}
+    <section class="bloc-page rv" aria-labelledby="t-camps">
+      <h2 id="t-camps"><span lang="fr">Les deux approches</span><span lang="en">The two approaches</span></h2>
+      <div class="camps">
+        <div class="camp a"><small lang="fr">Approche A</small><small lang="en">Approach A</small><b>{{ debat.position_pour }}</b></div>
+        <div class="camp b"><small lang="fr">Approche B</small><small lang="en">Approach B</small><b>{{ debat.position_contre }}</b></div>
+      </div>
+      {% if nb_interventions %}
+      <div class="balance rv">
+        <div class="balance-bar" role="img" aria-label="{% for r in repartition %}{{ r.libelle }} {{ r.pct }} %{% if not forloop.last %}, {% endif %}{% endfor %}">
+          {% for r in repartition %}<i class="{{ r.code }}" style="--w:{{ r.pct }}%"></i>{% endfor %}
+        </div>
+        <ul>
+          {% for r in repartition %}<li style="--c:{% if r.code == 'pour' %}var(--gold){% elif r.code == 'contre' %}var(--sky){% else %}#B8B0A0{% endif %}">{{ r.libelle }} · <b>{{ r.n }}</b> ({{ r.pct }} %)</li>{% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    <section class="bloc-page" id="discussion" aria-labelledby="t-discussion">
+      <h2 id="t-discussion"><span lang="fr">La discussion</span><span lang="en">The discussion</span>
+        <small>{{ nb_interventions }} <span lang="fr">intervention{{ nb_interventions|pluralize }} de {{ nb_voix }} membre{{ nb_voix|pluralize }}</span><span lang="en">contribution{{ nb_interventions|pluralize }} from {{ nb_voix }} member{{ nb_voix|pluralize }}</span></small></h2>
+
+      {% if interventions %}
+      <div class="filtres chips" role="group" aria-label="Filtrer par position">
+        <button type="button" data-pos="" aria-pressed="true"><span lang="fr">Toutes</span><span lang="en">All</span></button>
+        {% for code, libelle in positions %}<button type="button" data-pos="{{ code }}" aria-pressed="false">{{ libelle }}</button>{% endfor %}
+      </div>
+      <ol class="fil-discussion" id="discussionListe">
+        {% for i in interventions %}
+        <li class="inter {{ i.position }}{% if i.statut == 'masquee' %} masquee{% endif %}{% if i.equipe %} equipe{% endif %}" id="i-{{ i.pk }}" data-pos="{{ i.position }}">
+          <div class="inter-haut">
+            <span class="avatar" aria-hidden="true">{% if i.photo_url %}<img src="{{ i.photo_url }}" alt="" width="38" height="38" loading="lazy">{% else %}{{ i.nom_auteur|slice:":1"|upper }}{% endif %}</span>
+            <span class="qui"><b>{{ i.nom_auteur }}</b><small>{% if i.equipe %}<span lang="fr">Équipe MEAL Afrique</span><span lang="en">MEAL Afrique team</span>{% else %}{% if i.drapeau %}{{ i.drapeau }} {% endif %}{{ i.pays_nom }}{% if i.profil %} · {{ i.profil }}{% endif %}{% endif %} · <time datetime="{{ i.created_at|date:'c' }}">{{ i.created_at|date:"j M Y, H:i" }}</time></small></span>
+            <span class="pos {{ i.position }}">{{ i.get_position_display }}</span>
+          </div>
+          <div class="inter-texte">{{ i.contenu|linebreaks }}</div>
+          {% if i.statut == 'masquee' %}<p class="note-moderation">Masquée · {{ i.motif_masquage|default:"en attente de l'équipe" }} · {{ i.signalements }} signalement{{ i.signalements|pluralize }}</p>{% endif %}
+          <div class="inter-pied">
+            {% if ouvert and membre or ouvert and est_admin %}<button type="button" class="lien" data-repondre="{{ i.pk }}"><span lang="fr">Répondre</span><span lang="en">Reply</span></button>{% endif %}
+            {% if membre and i.personnel_id != membre.pk and i.statut == 'publiee' %}
+              {% if i.pk in signales %}<span class="lien discret"><span lang="fr">Signalé</span><span lang="en">Reported</span></span>
+              {% else %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="signaler"><input type="hidden" name="intervention" value="{{ i.pk }}"><button type="submit" class="lien discret" data-confirmer="Signaler ce message à l'équipe de modération ?"><span lang="fr">Signaler</span><span lang="en">Report</span></button></form>{% endif %}
+            {% endif %}
+            {% if membre and i.personnel_id == membre.pk and i.created_at > limite_retrait %}
+              <form method="post">{% csrf_token %}<input type="hidden" name="action" value="retirer"><input type="hidden" name="intervention" value="{{ i.pk }}"><button type="submit" class="lien discret" data-confirmer="Retirer définitivement votre intervention ?"><span lang="fr">Retirer</span><span lang="en">Remove</span></button></form>
+            {% endif %}
+            {% if est_admin %}
+              <form method="post">{% csrf_token %}<input type="hidden" name="action" value="moderer"><input type="hidden" name="intervention" value="{{ i.pk }}">
+                {% if i.statut == 'publiee' %}<input type="hidden" name="decision" value="masquer"><button type="submit" class="lien discret">Masquer</button>
+                {% else %}<input type="hidden" name="decision" value="publier"><button type="submit" class="lien">Republier</button>{% endif %}</form>
+            {% endif %}
+          </div>
+          {% if i.liste_reponses %}
+          <ol class="reponses">
+            {% for r in i.liste_reponses %}
+            <li class="inter{% if r.statut == 'masquee' %} masquee{% endif %}{% if r.equipe %} equipe{% endif %}" id="i-{{ r.pk }}">
+              <div class="inter-haut">
+                <span class="avatar" aria-hidden="true">{% if r.photo_url %}<img src="{{ r.photo_url }}" alt="" width="38" height="38" loading="lazy">{% else %}{{ r.nom_auteur|slice:":1"|upper }}{% endif %}</span>
+                <span class="qui"><b>{{ r.nom_auteur }}</b><small>{% if r.equipe %}Équipe MEAL Afrique{% else %}{% if r.drapeau %}{{ r.drapeau }} {% endif %}{{ r.pays_nom }}{% endif %} · <time datetime="{{ r.created_at|date:'c' }}">{{ r.created_at|date:"j M Y, H:i" }}</time></small></span>
+              </div>
+              <div class="inter-texte">{{ r.contenu|linebreaks }}</div>
+              {% if r.statut == 'masquee' %}<p class="note-moderation">Masquée · {{ r.motif_masquage|default:"en attente de l'équipe" }}</p>{% endif %}
+              <div class="inter-pied">
+                {% if membre and r.personnel_id != membre.pk and r.statut == 'publiee' %}
+                  {% if r.pk in signales %}<span class="lien discret">Signalé</span>
+                  {% else %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="signaler"><input type="hidden" name="intervention" value="{{ r.pk }}"><button type="submit" class="lien discret" data-confirmer="Signaler ce message à l'équipe de modération ?"><span lang="fr">Signaler</span><span lang="en">Report</span></button></form>{% endif %}
+                {% endif %}
+                {% if membre and r.personnel_id == membre.pk and r.created_at > limite_retrait %}
+                  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="retirer"><input type="hidden" name="intervention" value="{{ r.pk }}"><button type="submit" class="lien discret" data-confirmer="Retirer définitivement votre réponse ?">Retirer</button></form>
+                {% endif %}
+                {% if est_admin %}
+                  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="moderer"><input type="hidden" name="intervention" value="{{ r.pk }}">
+                    {% if r.statut == 'publiee' %}<input type="hidden" name="decision" value="masquer"><button type="submit" class="lien discret">Masquer</button>
+                    {% else %}<input type="hidden" name="decision" value="publier"><button type="submit" class="lien">Republier</button>{% endif %}</form>
+                {% endif %}
+              </div>
+            </li>
+            {% endfor %}
+          </ol>
+          {% endif %}
+          {% if ouvert and membre or ouvert and est_admin %}
+          <form method="post" class="repondre" id="rep-{{ i.pk }}" hidden>
+            {% csrf_token %}<input type="hidden" name="action" value="repondre"><input type="hidden" name="parent" value="{{ i.pk }}">
+            <label class="sr" for="rep-txt-{{ i.pk }}">Votre réponse à {{ i.nom_auteur }}</label>
+            <textarea class="champ" id="rep-txt-{{ i.pk }}" name="contenu" minlength="20" maxlength="5000" required placeholder="Votre réponse…" style="min-height:110px"></textarea>
+            <div class="form-bas"><span class="compte" data-pour="rep-txt-{{ i.pk }}"></span><button type="submit" class="btn btn-navy"><span lang="fr">Publier la réponse</span><span lang="en">Post reply</span></button></div>
+          </form>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <p class="rien" style="margin-top:16px"><span lang="fr">Personne n'a encore pris la parole.{% if ouvert %} Lancez la discussion !{% endif %}</span><span lang="en">No one has spoken yet.{% if ouvert %} Start the discussion!{% endif %}</span></p>
+      {% endif %}
+
+      {% if ouvert %}
+        {% if membre or est_admin %}
+        <form method="post" class="participer" id="participer">
+          {% csrf_token %}<input type="hidden" name="action" value="intervenir">
+          <h3><span lang="fr">Prendre la parole</span><span lang="en">Have your say</span></h3>
+          <p style="color:var(--muted);margin-top:4px">{% if membre %}<span lang="fr">Vous intervenez en tant que</span><span lang="en">You are posting as</span> <b>{{ membre.prenom|default:"" }} {{ membre.nom|default:"" }}</b>.{% else %}Vous intervenez au nom de l'équipe MEAL Afrique.{% endif %}</p>
+          <fieldset style="border:0">
+            <legend class="sr">Votre position</legend>
+            <div class="choix-pos">
+              {% for code, libelle in positions %}
+              <label><input type="radio" name="position" value="{{ code }}" required {% if v.position == code %}checked{% elif not v.position and code == 'nuance' %}checked{% endif %}>
+                <small>{{ libelle }}</small>
+                <span>{% if code == 'pour' %}{{ debat.position_pour|default:"Je suis plutôt d'accord" }}{% elif code == 'contre' %}{{ debat.position_contre|default:"Je suis plutôt en désaccord" }}{% else %}<span lang="fr">Entre les deux, ou une autre voie</span><span lang="en">In between, or another way</span>{% endif %}</span></label>
+              {% endfor %}
+            </div>
+          </fieldset>
+          <label class="sr" for="texte-intervention">Votre intervention</label>
+          <textarea class="champ" id="texte-intervention" name="contenu" minlength="20" maxlength="5000" required placeholder="Votre argument, un exemple de terrain, une question à la communauté…">{{ v.contenu|default:"" }}</textarea>
+          <span class="compte" data-pour="texte-intervention"></span>
+          {% if membre %}
+          <label class="charte"><input type="checkbox" name="charte" required><span><b>Je respecte la charte du débat :</b> je défends des idées, pas des personnes ; je cite mes sources ; je ne publie aucune donnée personnelle.</span></label>
+          {% endif %}
+          <div class="form-bas">
+            <small style="color:var(--muted)">Vous pourrez retirer votre message pendant 15 minutes.</small>
+            <button type="submit" class="btn btn-gold"><span lang="fr">Publier mon intervention</span><span lang="en">Publish</span> →</button>
+          </div>
+        </form>
+        {% else %}
+        <div class="invite" id="participer">
+          <h3 style="font-family:var(--serif);font-size:22px;color:var(--navy)"><span lang="fr">Envie de prendre la parole ?</span><span lang="en">Want to have your say?</span></h3>
+          <p lang="fr">Les débats sont réservés aux membres de MEAL Afrique. L'inscription est gratuite.</p>
+          <p lang="en">Debates are open to MEAL Afrique members. Membership is free.</p>
+          <div class="partage" style="justify-content:center">
+            <a href="{% url 'check_email_page' %}"><span lang="fr">Me connecter</span><span lang="en">Sign in</span></a>
+            <a href="{% url 'Inscription-meal-afrique' %}" style="background:var(--navy);color:#fff;border-color:var(--navy)"><span lang="fr">Rejoindre la communauté</span><span lang="en">Join</span> →</a>
+          </div>
+        </div>
+        {% endif %}
+      {% endif %}
+    </section>
+  </article>
+
+  <aside class="infos">
+    <div class="info-carte rv">
+      <h3><span lang="fr">Le débat en chiffres</span><span lang="en">In numbers</span></h3>
+      <div class="chiffres-debat">
+        <div><b data-compte="{{ nb_interventions }}">{{ nb_interventions }}</b><span lang="fr">intervention{{ nb_interventions|pluralize }}</span><span lang="en">contribution{{ nb_interventions|pluralize }}</span></div>
+        <div><b data-compte="{{ nb_voix }}">{{ nb_voix }}</b><span lang="fr">membre{{ nb_voix|pluralize }}</span><span lang="en">member{{ nb_voix|pluralize }}</span></div>
+      </div>
+      {% if pays_voix %}<p style="margin-top:12px;font-size:13px;color:var(--muted)"><span lang="fr">Voix venues de {{ pays_voix|length }} pays</span><span lang="en">Voices from {{ pays_voix|length }} countr{{ pays_voix|length|pluralize:"y,ies" }}</span></p>
+      <div class="pays-voix">{% for p in pays_voix %}<span>{{ p }}</span>{% endfor %}</div>{% endif %}
+    </div>
+    <div class="info-carte rv" style="--d:1">
+      <h3><span lang="fr">Repères</span><span lang="en">Key facts</span></h3>
+      <dl>
+        <dt><span lang="fr">Ouverture</span><span lang="en">Opened</span></dt><dd>{{ debat.date_creation|date:"j M Y" }}</dd>
+        {% if debat.date_cloture %}<dt><span lang="fr">Clôture</span><span lang="en">Closes</span></dt><dd>{{ debat.date_cloture|date:"j M Y" }}</dd>{% endif %}
+        {% if debat.rubrique %}<dt><span lang="fr">Rubrique</span><span lang="en">Section</span></dt><dd>{{ debat.rubrique }}</dd>{% endif %}
+      </dl>
+      {% if debat.document %}<a class="btn btn-line" style="margin-top:14px;width:100%" href="{{ debat.document.url }}" target="_blank" rel="noopener"><span lang="fr">Document de cadrage</span><span lang="en">Framing document</span></a>{% endif %}
+    </div>
+    {% if contributions %}
+    <div class="info-carte rv" style="--d:2">
+      <h3><span lang="fr">Articles qui nourrissent le débat</span><span lang="en">Articles feeding the debate</span></h3>
+      <ul class="mini-liste">
+        {% for a in contributions %}
+        <li><a href="{% url 'acticle-detail' a.slug %}"><span class="vg">{% if a.vignette_url %}<img src="{{ a.vignette_url }}" alt="" loading="lazy" decoding="async">{% endif %}</span><span><b>{{ a.intitule|default:"Sans titre" }}</b><small>{{ a.date|date:"j M Y" }}</small></span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    <div class="info-carte rv" style="--d:3">
+      <h3><span lang="fr">Partager</span><span lang="en">Share</span></h3>
+      <div class="partage">
+        <a href="https://wa.me/?text={{ debat.titre|urlencode }}%20{{ request.build_absolute_uri|urlencode }}" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ request.build_absolute_uri|urlencode }}" target="_blank" rel="noopener">LinkedIn</a>
+        <button type="button" data-copier="{{ request.build_absolute_uri }}"><span lang="fr">Copier le lien</span><span lang="en">Copy link</span></button>
+      </div>
+      {% if est_admin %}<a class="btn btn-line" style="margin-top:12px;width:100%" href="{% url 'debat-modifier' debat.pk %}">Modifier ce débat</a>{% endif %}
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function(){
+  'use strict';
+  var $$ = function(s){ return [].slice.call(document.querySelectorAll(s)); };
+  /* Filtre par position */
+  $$('.filtres button').forEach(function(b){ b.addEventListener('click', function(){
+    var p = b.dataset.pos;
+    $$('.filtres button').forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    $$('#discussionListe > .inter').forEach(function(li){ li.hidden = !!p && li.dataset.pos !== p; });
+  }); });
+  /* Répondre : ouvre le petit formulaire sous le message */
+  $$('[data-repondre]').forEach(function(b){ b.addEventListener('click', function(){
+    var f = document.getElementById('rep-' + b.dataset.repondre); if (!f) return;
+    f.hidden = !f.hidden; if (!f.hidden) f.querySelector('textarea').focus();
+  }); });
+  /* Compteur de caractères */
+  $$('.compte').forEach(function(c){
+    var t = document.getElementById(c.dataset.pour); if (!t) return;
+    var maj = function(){ var n = t.value.length; c.textContent = n + ' / 5000' + (n > 0 && n < 20 ? ' · 20 minimum' : ''); };
+    t.addEventListener('input', maj); maj();
+  });
+  /* Confirmation avant de signaler ou de retirer */
+  $$('[data-confirmer]').forEach(function(b){ b.addEventListener('click', function(e){ if (!window.confirm(b.dataset.confirmer)) e.preventDefault(); }); });
+  /* Copier le lien */
+  $$('[data-copier]').forEach(function(b){ b.addEventListener('click', function(){
+    var ok = function(){ var t = b.innerHTML; b.textContent = '✓'; setTimeout(function(){ b.innerHTML = t; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copier).then(ok); else { window.prompt('Lien :', b.dataset.copier); }
+  }); });
+  /* La répartition des positions s'anime à l'arrivée */
+  var bal = document.querySelector('.balance');
+  if (bal && 'IntersectionObserver' in window) new IntersectionObserver(function(es, o){ if (es[0].isIntersecting) { bal.classList.add('vu'); o.disconnect(); } }).observe(bal);
+  else if (bal) bal.classList.add('vu');
+})();
+</script>
+{% endblock %}

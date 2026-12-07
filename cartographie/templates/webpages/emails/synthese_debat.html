@@ -1,0 +1,53 @@
+{% comment %} E-mail envoyé à chaque membre à la clôture d'un débat (styles en ligne : lus par toutes les messageries). {% endcomment %}
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Synthèse du débat N°{{ debat.numero }}</title></head>
+<body style="margin:0;padding:0;background:#F3EEE3;">
+<div style="display:none;max-height:0;overflow:hidden;">{% if cosignataire %}Vous êtes co-signataire de la synthèse. {% endif %}Ce que la communauté retient du débat N°{{ debat.numero }}.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3EEE3;">
+<tr><td align="center" style="padding:28px 12px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF;border:1px solid #E6DFD0;border-radius:14px;">
+    <tr><td style="padding:26px 30px 0;font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:bold;color:#0D2B5C;">
+      MEAL Afrique <span style="font-style:italic;font-weight:normal;color:#8A6510;">Journal</span>
+    </td></tr>
+    <tr><td style="padding:18px 30px 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;color:#8A6510;">
+      Débat N°{{ debat.numero }} · clos{% if debat.date_cloture %} le {{ debat.date_cloture|date:"j F Y" }}{% endif %}
+    </td></tr>
+    <tr><td style="padding:6px 30px 0;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.2;font-weight:bold;color:#0D2B5C;">
+      {{ debat.titre }}
+    </td></tr>
+    <tr><td style="padding:18px 30px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#16223B;">
+      Bonjour {{ prenom }},<br><br>
+      Merci pour votre participation à ce débat. Voici ce que la communauté en retient.
+      {% if cosignataire %}<br><br><span style="display:inline-block;padding:8px 12px;border-radius:8px;background:#F5EEDC;color:#6B4E0B;font-weight:bold;">Vous êtes co-signataire de cette synthèse : votre nom figure sur la page du débat.</span>{% endif %}
+    </td></tr>
+    {% if message %}
+    <tr><td style="padding:18px 30px 0;">
+      <div style="padding:14px 16px;border-left:3px solid #C9A227;background:#FBF9F4;font-family:Arial,Helvetica,sans-serif;font-size:14.5px;line-height:1.6;color:#16223B;">{{ message|linebreaksbr }}<br><span style="color:#5D6575;font-size:13px;">L'équipe MEAL Afrique</span></div>
+    </td></tr>
+    {% endif %}
+    {% if debat.synthese %}
+    <tr><td style="padding:22px 30px 0;font-family:Georgia,'Times New Roman',serif;font-size:19px;font-weight:bold;color:#0D2B5C;">Synthèse</td></tr>
+    <tr><td style="padding:6px 30px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.7;color:#283247;">{{ debat.synthese|linebreaksbr }}</td></tr>
+    {% endif %}
+    {% if debat.recommandations %}
+    <tr><td style="padding:20px 30px 0;font-family:Georgia,'Times New Roman',serif;font-size:19px;font-weight:bold;color:#0D2B5C;">Recommandations</td></tr>
+    <tr><td style="padding:6px 30px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.7;color:#283247;">{{ debat.recommandations|linebreaksbr }}</td></tr>
+    {% endif %}
+    {% if pieces %}
+    <tr><td style="padding:20px 30px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#5D6575;">
+      En pièce{{ pieces|pluralize }} jointe{{ pieces|pluralize }} : {% for p in pieces %}<b style="color:#16223B;">{{ p }}</b>{% if not forloop.last %}, {% endif %}{% endfor %}.
+    </td></tr>
+    {% endif %}
+    <tr><td style="padding:24px 30px 0;">
+      <a href="{{ url_debat }}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#0D2B5C;color:#FFFFFF;font-family:Arial,Helvetica,sans-serif;font-size:14.5px;font-weight:bold;text-decoration:none;">Relire le débat en ligne</a>
+    </td></tr>
+    <tr><td style="padding:28px 30px 26px;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.6;color:#8A8F99;border-top:1px solid #EFEAE0;">
+      Vous recevez ce message parce que vous avez participé à ce débat de la communauté MEAL Afrique.<br>
+      MEAL Afrique · OPERAPLUS / BeINfos+ · <a href="mailto:beininfoplus@operaplus.org" style="color:#5D6575;">beininfoplus@operaplus.org</a>
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>

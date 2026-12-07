@@ -1,329 +1,1112 @@
-<!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Actualités &amp; débats · MEAL Afrique</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-tailwind.config = {
-  theme: { extend: {
-    colors: {
-      navy: { DEFAULT: '#14284B', ink: '#0E1C36', soft: '#EAF0F8' },
-      gold: { DEFAULT: '#E3B23C', ink: '#8A6310', soft: '#FFF8E6' },
-      paper: '#F6F3EC', ligne: '#E2DDD2', encre: '#1B1F27', gris: '#5B6373',
-      ok: { DEFAULT: '#1F7A4D', soft: '#E5F3EB' }, warn: { DEFAULT: '#8F4A0E', soft: '#FBEBDD' }, rouge: { DEFAULT: '#A3311F', soft: '#FBEAE7' }
-    },
-    fontFamily: { serif: ['Fraunces', 'Georgia', 'serif'], sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'], mono: ['"JetBrains Mono"', 'monospace'] }
-  } }
-}
-</script>
-</head>
-<body class="bg-paper font-sans text-[14px] leading-normal text-encre antialiased">
-{% url 'gestion-editoriale' as u_gestion %}{% url 'admin-actualites' as u_actu %}{% url 'admin-mail-groupe' as u_mail %}{% url 'admin-synchronisations' as u_sync %}
+{% extends '../dashboard.html' %}
 
-<!-- ═════════ BARRE DU HAUT ═════════ -->
-<header class="bg-navy text-white">
-  <div class="mx-auto flex min-h-16 max-w-[1320px] flex-wrap items-center gap-x-7 gap-y-2 px-6 py-2">
-    <a href="{{ u_gestion }}" class="flex items-center gap-2.5 text-white no-underline">
-      <span class="grid h-[34px] w-[34px] place-items-center rounded-lg bg-gold font-mono text-xs font-bold text-navy-ink">MA</span>
-      <span class="font-serif text-[19px] font-bold">MEAL Afrique</span>
-      <span class="font-mono text-[10.5px] uppercase tracking-[.12em] text-gold">Espace admin</span>
-    </a>
-    <nav aria-label="Menu admin" class="flex flex-1 flex-wrap gap-1">
-      <a href="{{ u_gestion }}" aria-current="page" class="rounded-lg bg-white/10 px-3.5 py-2.5 font-semibold text-white">Actualités &amp; débats</a>
-      {% if u_actu %}<a href="{{ u_actu }}" class="rounded-lg px-3.5 py-2.5 text-[#D7DEEA] hover:bg-white/10 hover:text-white">Saisie des actualités</a>{% endif %}
-      {% if u_mail %}<a href="{{ u_mail }}" class="rounded-lg px-3.5 py-2.5 text-[#D7DEEA] hover:bg-white/10 hover:text-white">Communication</a>{% endif %}
-      {% if u_sync %}<a href="{{ u_sync }}" class="rounded-lg px-3.5 py-2.5 text-[#D7DEEA] hover:bg-white/10 hover:text-white">Données</a>{% endif %}
-    </nav>
-    {% if operaplus_url %}
-    <a href="{{ operaplus_url }}" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center gap-2 rounded-full border-[1.5px] border-gold px-3.5 text-[13px] font-semibold text-gold hover:bg-gold hover:text-navy-ink">
-      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/></svg>
-      Ouvrir OPERAPLUS
-    </a>
-    {% endif %}
-  </div>
-</header>
+{% block main %}
+<style>
+  .actu-console {
+    --bg-base: #060b19;
+    --bg-card: rgba(15, 23, 42, 0.88);
+    --bg-field: rgba(2, 6, 23, 0.85);
+    --line: rgba(148, 163, 184, 0.16);
+    --line-active: #00A09D;
+    --ink: #f8fafc;
+    --ink-soft: #94a3b8;
+    --brand-purple: #714B67;
+    --brand-teal: #00A09D;
+    --ok-bg: rgba(0, 160, 157, 0.16);
+    --ok-ink: #2dd4bf;
+    --warn-bg: rgba(244, 63, 94, 0.15);
+    --warn-ink: #fb7185;
 
-<main class="mx-auto max-w-[1320px] px-6 pb-16 pt-5">
+    background: radial-gradient(circle at 12% 0%, rgba(113, 75, 103, 0.2), transparent 42%),
+                radial-gradient(circle at 90% 8%, rgba(0, 160, 157, 0.15), transparent 45%),
+                var(--bg-base);
+    color: var(--ink);
+    min-height: calc(100vh - 58px);
+    padding: 1rem 1.25rem;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
 
-  <nav aria-label="Fil d'Ariane" class="flex flex-wrap gap-2 text-[12.5px] text-gris">
-    <a href="{% url 'admin:index' %}" class="font-semibold text-navy">Espace admin</a><span aria-hidden="true">›</span>
-    <span aria-current="page" class="font-semibold text-encre">Actualités &amp; débats</span>
-  </nav>
+  .actu-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.1rem;
+    border-radius: 10px;
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--line);
+    margin-bottom: 1rem;
+  }
 
-  <!-- En-tête -->
-  <div class="my-5 flex flex-wrap items-end justify-between gap-5">
-    <div class="max-w-[720px]">
-      <span class="font-mono text-[11px] font-bold uppercase tracking-[.14em] text-gold-ink">Contenus éditoriaux</span>
-      <h1 class="mb-2 mt-1.5 font-serif text-[32px] font-bold leading-tight text-navy sm:text-[40px]">Actualités &amp; débats</h1>
-      <p class="leading-relaxed text-gris">Chaque actualité est classée dans une <b class="text-encre">rubrique</b> puis une <b class="text-encre">sous-rubrique</b>. Elle peut aussi être une <b class="text-encre">contribution</b> à un débat numéroté.</p>
+  .actu-bar-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .actu-bar-sub {
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+    margin: 0.1rem 0 0;
+  }
+
+  .actu-bar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .actu-layout {
+    display: grid;
+    grid-template-columns: minmax(340px, 420px) 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+
+  @media (max-width: 992px) {
+    .actu-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel-surface {
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .panel-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .panel-content {
+    padding: 1rem;
+  }
+
+  .view-switcher {
+    display: inline-flex;
+    background: rgba(2, 6, 23, 0.7);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 2px;
+  }
+
+  .view-tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--ink-soft);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.32rem 0.7rem;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .view-tab-btn.active {
+    background: var(--brand-purple);
+    color: #ffffff;
+  }
+
+  .ctrl-group {
+    margin-bottom: 0.8rem;
+  }
+
+  .ctrl-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.3rem;
+  }
+
+  .ctrl-label {
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+
+  .inline-add-link {
+    background: transparent;
+    border: none;
+    color: var(--ok-ink);
+    font-size: 0.73rem;
+    font-weight: 600;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .inline-add-link:hover {
+    text-decoration: underline;
+  }
+
+  .ctrl-input,
+  .ctrl-select,
+  .ctrl-area {
+    width: 100%;
+    background: var(--bg-field);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.83rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .ctrl-input:focus,
+  .ctrl-select:focus,
+  .ctrl-area:focus {
+    outline: none;
+    border-color: var(--line-active);
+    box-shadow: 0 0 0 2px rgba(0, 160, 157, 0.2);
+  }
+
+  .ctrl-select:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .ctrl-area {
+    min-height: 84px;
+    resize: vertical;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.7rem;
+  }
+
+  @media (max-width: 576px) {
+    .grid-2 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .upload-slot {
+    background: var(--bg-field);
+    border: 1px dashed rgba(148, 163, 184, 0.25);
+    border-radius: 7px;
+    padding: 0.55rem;
+  }
+
+  .upload-slot input[type="file"] {
+    width: 100%;
+    font-size: 0.74rem;
+    color: var(--ink-soft);
+  }
+
+  .upload-slot input[type="file"]::file-selector-button {
+    background: rgba(113, 75, 103, 0.35);
+    color: #f8fafc;
+    border: 1px solid rgba(113, 75, 103, 0.7);
+    border-radius: 5px;
+    padding: 0.22rem 0.5rem;
+    margin-right: 0.5rem;
+    font-size: 0.72rem;
+    cursor: pointer;
+  }
+
+  .toggle-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-field);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 0.42rem 0.65rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .btn-ui {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 7px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 0.42rem 0.8rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-save {
+    background: var(--brand-teal);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .btn-save:hover {
+    filter: brightness(1.08);
+  }
+
+  .btn-secondary-ui {
+    background: rgba(113, 75, 103, 0.22);
+    color: #f8fafc;
+    border-color: rgba(113, 75, 103, 0.55);
+  }
+
+  .btn-secondary-ui:hover {
+    background: rgba(113, 75, 103, 0.36);
+  }
+
+  .btn-ghost-ui {
+    background: transparent;
+    color: var(--ink-soft);
+    border-color: var(--line);
+  }
+
+  .btn-ghost-ui:hover {
+    color: var(--ink);
+    background: rgba(148, 163, 184, 0.08);
+  }
+
+  .icon-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: rgba(2, 6, 23, 0.65);
+    color: var(--ink-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .icon-btn.edit:hover {
+    color: var(--ok-ink);
+    border-color: rgba(0, 160, 157, 0.5);
+    background: var(--ok-bg);
+  }
+
+  .icon-btn.del:hover {
+    color: var(--warn-ink);
+    border-color: rgba(244, 63, 94, 0.5);
+    background: var(--warn-bg);
+  }
+
+  .scroll-zone {
+    max-height: calc(100vh - 225px);
+    overflow: auto;
+  }
+
+  .scroll-zone::-webkit-scrollbar,
+  .ctrl-area::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scroll-zone::-webkit-scrollbar-thumb,
+  .ctrl-area::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.25);
+    border-radius: 999px;
+  }
+
+  .data-grid {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+
+  .data-grid th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #0b1120;
+    color: var(--ink-soft);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.65rem 0.85rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+
+  .data-grid td {
+    padding: 0.65rem 0.85rem;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    vertical-align: middle;
+  }
+
+  .data-grid tbody tr:hover {
+    background: rgba(0, 160, 157, 0.04);
+  }
+
+  .thumb-sq {
+    width: 38px;
+    height: 38px;
+    border-radius: 6px;
+    object-fit: cover;
+    border: 1px solid var(--line);
+  }
+
+  .thumb-placeholder {
+    width: 38px;
+    height: 38px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(148, 163, 184, 0.08);
+    color: var(--ink-soft);
+    font-size: 0.7rem;
+    border: 1px solid var(--line);
+  }
+
+  .pill-state {
+    display: inline-block;
+    padding: 0.16rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  .pill-pub {
+    background: var(--ok-bg);
+    color: var(--ok-ink);
+  }
+
+  .pill-draft {
+    background: rgba(148, 163, 184, 0.14);
+    color: var(--ink-soft);
+  }
+
+  /* Affichage structuré des Rubriques & Sous-rubriques */
+  .taxo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  .taxo-card {
+    background: rgba(2, 6, 23, 0.68);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.75rem;
+  }
+
+  .taxo-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.55rem;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  }
+
+  .taxo-card-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .sub-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .sub-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: rgba(0, 160, 157, 0.12);
+    border: 1px solid rgba(0, 160, 157, 0.28);
+    color: var(--ok-ink);
+    border-radius: 6px;
+    padding: 0.22rem 0.5rem;
+    font-size: 0.74rem;
+  }
+
+  .sub-chip button {
+    background: transparent;
+    border: none;
+    color: var(--ink-soft);
+    padding: 0;
+    line-height: 1;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+
+  .sub-chip button:hover {
+    color: var(--warn-ink);
+  }
+
+  /* Modale ajout rapide */
+  .taxo-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.75);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+    padding: 1rem;
+  }
+
+  .taxo-backdrop.is-open {
+    display: flex;
+  }
+
+  .taxo-modal {
+    width: 100%;
+    max-width: 440px;
+    background: #0f172a;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .taxo-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .taxo-tab {
+    background: transparent;
+    border: none;
+    color: var(--ink-soft);
+    padding: 0.65rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+
+  .taxo-tab.active {
+    color: var(--ink);
+    border-bottom-color: var(--brand-teal);
+    background: rgba(0, 160, 157, 0.08);
+  }
+</style>
+
+<div class="actu-console">
+  <!-- Barre supérieure -->
+  <div class="actu-bar">
+    <div>
+      <h1 class="actu-bar-title">Gestion des Actualités</h1>
+      <p class="actu-bar-sub">Publications, rubriques, sous-rubriques et pièces jointes</p>
     </div>
-    <div class="flex w-full flex-wrap gap-2.5 sm:w-auto">
-      <a href="{% url 'debat-nouveau' %}" class="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-navy bg-white px-[18px] font-bold text-navy hover:bg-navy-soft sm:flex-none">
-        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
-        Nouveau débat N°{{ prochain_numero }}
-      </a>
-      {% if u_actu %}
-      <a href="{{ u_actu }}#formulaire" class="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-[10px] bg-navy px-[18px] font-bold text-white hover:bg-navy-ink sm:flex-none">
-        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        Nouvelle actualité
-      </a>
-      {% endif %}
+    <div class="actu-bar-actions">
+      <button type="button" id="btn-open-taxo" class="btn-ui btn-secondary-ui">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 6h16M4 12h16M4 18h10"></path>
+        </svg>
+        + Rubrique / Sous-rubrique
+      </button>
+      <button type="button" id="btn-reset-actu" class="btn-ui btn-ghost-ui">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Nouveau
+      </button>
+      <button type="submit" form="actu-form" class="btn-ui btn-save">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        Enregistrer
+      </button>
     </div>
   </div>
 
   {% if messages %}
-  <div class="mb-5 grid gap-2" role="status">
-    {% for message in messages %}
-    <div class="flex items-center justify-between gap-3 rounded-[10px] border px-4 py-3 font-semibold {% if message.tags == 'success' %}border-[#BFE0CC] bg-ok-soft text-[#14532F]{% elif message.tags == 'error' %}border-[#F0D2CC] bg-rouge-soft text-[#7A2214]{% else %}border-ligne bg-white{% endif %}">
-      <span>{{ message }}</span>
-      <button type="button" aria-label="Fermer" onclick="this.parentNode.remove()" class="h-8 w-8 text-base">✕</button>
+    <div style="margin-bottom: 0.85rem;">
+      {% for message in messages %}
+        <div style="padding: 0.55rem 0.85rem; border-radius: 7px; background: var(--ok-bg); border: 1px solid rgba(0,160,157,0.35); font-size: 0.8rem; margin-bottom: 0.35rem;">
+          {{ message }}
+        </div>
+      {% endfor %}
     </div>
-    {% endfor %}
-  </div>
   {% endif %}
 
-  <!-- Chiffres -->
-  <div class="mb-7 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5">
-    <a href="?" class="rounded-xl border border-ligne bg-white px-[18px] py-4 hover:border-navy">
-      <b class="block font-serif text-[30px] font-bold leading-tight text-navy">{{ stats.total }}</b>
-      <span class="text-gris">actualités{% if stats.sans_rubrique %} · {{ stats.sans_rubrique }} sans rubrique{% endif %}</span>
-    </a>
-    <a href="?statut=publiees" class="rounded-xl border border-ligne bg-white px-[18px] py-4 hover:border-navy">
-      <b class="block font-serif text-[30px] font-bold leading-tight text-ok">{{ stats.publiques }}</b>
-      <span class="text-gris">visibles sur le site</span>
-    </a>
-    <div class="rounded-xl border border-ligne bg-white px-[18px] py-4">
-      <b class="block font-serif text-[30px] font-bold leading-tight text-navy">{{ stats.rubriques }} · {{ stats.sous_rubriques }}</b>
-      <span class="text-gris">rubriques · sous-rubriques</span>
-    </div>
-    {% if en_cours %}
-    <a href="?debat={{ en_cours.pk }}" class="rounded-xl bg-navy px-[18px] py-4 hover:bg-navy-ink">
-      <b class="block font-serif text-[30px] font-bold leading-tight text-gold">N°{{ en_cours.numero }}</b>
-      <span class="text-[#D7DEEA]">débat en cours · {{ en_cours.nb }} contribution{{ en_cours.nb|pluralize }}</span>
-    </a>
-    {% else %}
-    <a href="{% url 'debat-nouveau' %}" class="rounded-xl bg-navy px-[18px] py-4 hover:bg-navy-ink">
-      <b class="block font-serif text-[30px] font-bold leading-tight text-gold">—</b>
-      <span class="text-[#D7DEEA]">aucun débat en cours</span>
-    </a>
-    {% endif %}
-  </div>
-
-  <div class="flex flex-wrap items-start gap-6">
-
-    <!-- ═════════ COLONNE GAUCHE : classement ═════════ -->
-    <aside class="flex min-w-0 flex-[1_1_290px] flex-col gap-[18px]">
-
-      <section id="rubriques" aria-labelledby="t-rub" class="rounded-[14px] border border-ligne bg-white p-[18px]">
-        <div class="mb-3 flex items-center justify-between">
-          <h2 id="t-rub" class="font-serif text-[19px] font-bold text-navy">Rubriques</h2>
-          <span class="font-mono text-[11px] text-gris">{{ stats.rubriques }}</span>
-        </div>
-
-        <a href="?" class="flex min-h-11 items-center justify-between gap-2 rounded-[9px] border px-3 {% if not sel_rub and not sel_debat %}border-navy bg-navy-soft font-bold text-navy{% else %}border-transparent font-medium hover:bg-paper{% endif %}">
-          <span>Toutes les actualités</span><span class="font-mono text-xs">{{ stats.total }}</span>
-        </a>
-
-        <ul class="mt-1.5 flex flex-col gap-1">
-          {% for r in rubriques %}
-          <li>
-            <details open class="group">
-            <summary class="flex cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden">
-              <span class="grid h-11 w-7 flex-none place-items-center rounded-md text-gris hover:bg-paper" title="Afficher / masquer les sous-rubriques">
-                <svg class="h-4 w-4 -rotate-90 transition-transform group-open:rotate-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-                <span class="sr-only">Sous-rubriques de {{ r.nom }}</span>
-              </span>
-              <a href="?rubrique={{ r.pk }}" class="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-[9px] border px-3 {% if sel_rub == r.pk and not sel_sous %}border-navy bg-navy-soft font-bold text-navy{% else %}border-transparent font-medium hover:bg-paper{% endif %}">
-                <span class="flex min-w-0 items-center gap-2">
-                  <span aria-hidden="true" class="h-[9px] w-[9px] flex-none rounded-[3px] {% cycle 'bg-navy' 'bg-ok' 'bg-gold-ink' 'bg-rouge' %}"></span>
-                  <span class="truncate">{{ r.nom|default:"(sans nom)" }}</span>
-                </span>
-                <span class="flex-none font-mono text-xs">{{ r.nb }}</span>
-              </a>
-            </summary>
-
-            <ul class="mb-2 ml-[34px] mt-1 flex flex-col gap-1 border-l-2 border-ligne pl-3">
-              <li class="pb-0.5 font-mono text-[10px] font-bold uppercase tracking-[.12em] text-gris">{{ r.sous_liste|length }} sous-rubrique{{ r.sous_liste|length|pluralize }}</li>
-              {% for s in r.sous_liste %}
-              <li>
-                <a href="?sous_rubrique={{ s.pk }}" class="flex min-h-[38px] items-center justify-between gap-2 rounded-[9px] border px-3 text-[13px] {% if sel_sous == s.pk %}border-navy bg-navy-soft font-bold text-navy{% else %}border-transparent hover:bg-paper{% endif %}">
-                  <span>{{ s.nom|default:"(sans nom)" }}</span><span class="font-mono text-[11.5px]">{{ s.nb }}</span>
-                </a>
-              </li>
-              {% empty %}
-              <li class="py-1.5 text-[12.5px] text-gris">Aucune sous-rubrique pour l'instant.</li>
-              {% endfor %}
-              <li>
-                <form method="post" action="{% url 'gestion-sous-rubrique-ajouter' %}" class="mt-1 flex gap-1.5">
-                  {% csrf_token %}
-                  <input type="hidden" name="rubrique" value="{{ r.pk }}">
-                  <input type="hidden" name="suivant" value="{{ suivant }}">
-                  <label for="ns-{{ r.pk }}" class="sr-only">Nouvelle sous-rubrique dans {{ r.nom }}</label>
-                  <input id="ns-{{ r.pk }}" type="text" name="nom" maxlength="255" placeholder="+ Sous-rubrique" required class="min-h-[38px] min-w-0 flex-1 rounded-lg border-[1.5px] border-dashed border-[#CFC8B8] bg-[#FBFAF6] px-2.5 text-[13px] focus:border-navy focus:outline-none">
-                  <button type="submit" class="min-h-[38px] rounded-lg bg-navy-soft px-3 text-[13px] font-bold text-navy hover:bg-[#DCE5F2]">Ajouter</button>
-                </form>
-              </li>
-            </ul>
-            </details>
-          </li>
-          {% empty %}
-          <li class="py-1.5 text-[12.5px] text-gris">Aucune rubrique. Créez la première ci-dessous.</li>
-          {% endfor %}
-        </ul>
-
-        <form method="post" action="{% url 'gestion-rubrique-ajouter' %}" class="mt-3.5 flex gap-2 border-t border-ligne pt-3.5">
+  <div class="actu-layout">
+    <!-- Colonne gauche : Formulaire Actualité -->
+    <section class="panel-surface">
+      <div class="panel-top">
+        <span id="actu-form-title">Nouvelle actualité</span>
+        <span id="actu-slug-tag" style="font-size: 0.72rem; color: var(--ok-ink); font-weight: 500;"></span>
+      </div>
+      <div class="panel-content">
+        <form id="actu-form" method="post" action="{% url 'creer_actualite' %}" enctype="multipart/form-data">
           {% csrf_token %}
-          <input type="hidden" name="suivant" value="{{ suivant }}">
-          <label for="nouvelle-rubrique" class="sr-only">Nouvelle rubrique</label>
-          <input id="nouvelle-rubrique" type="text" name="nom" maxlength="255" placeholder="Nouvelle rubrique" required class="min-h-11 min-w-0 flex-1 rounded-[10px] border-[1.5px] border-ligne px-3 focus:border-navy focus:outline-none">
-          <button type="submit" class="min-h-11 rounded-[10px] bg-navy px-3.5 font-bold text-white hover:bg-navy-ink">Créer</button>
+          <input type="hidden" name="id" id="actu_id" value="{{ actualite.id|default:'' }}">
+
+          <div class="ctrl-group">
+            <label for="actu_intitule" class="ctrl-label">Intitulé</label>
+            <input type="text" id="actu_intitule" name="intitule" class="ctrl-input"
+                   value="{{ actualite.intitule|default:'' }}" placeholder="Titre de l'actualité" required>
+          </div>
+
+          <div class="grid-2 ctrl-group">
+            <div>
+              <div class="ctrl-label-row">
+                <label for="actu_rubrique" class="ctrl-label">Rubrique</label>
+                <button type="button" class="inline-add-link" data-taxo-tab="rubrique">+ Ajouter</button>
+              </div>
+              <select id="actu_rubrique" name="rubrique_id" class="ctrl-select">
+                <option value="">-- Choisir une rubrique --</option>
+                {% for r in rubriques %}
+                  <option value="{{ r.id }}" {% if actualite.rubrique_id == r.id %}selected{% endif %}>{{ r }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div>
+              <div class="ctrl-label-row">
+                <label for="actu_sous_rubrique" class="ctrl-label">Sous-rubrique</label>
+                <button type="button" class="inline-add-link" data-taxo-tab="sous_rubrique">+ Ajouter</button>
+              </div>
+              <select id="actu_sous_rubrique" name="sous_rubrique_id" class="ctrl-select" disabled>
+                <option value="">-- Sélectionnez d'abord une rubrique --</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2 ctrl-group">
+            <div>
+              <label for="actu_date" class="ctrl-label">Date</label>
+              <input type="date" id="actu_date" name="date" class="ctrl-input"
+                     value="{{ actualite.date|date:'Y-m-d'|default:'' }}">
+            </div>
+            <div>
+              <span class="ctrl-label" style="display: block; margin-bottom: 0.3rem;">Publication</span>
+              <label class="toggle-box" for="actu_is_public">
+                <span>Visible publiquement</span>
+                <input type="checkbox" id="actu_is_public" name="is_public" value="true"
+                       {% if actualite.is_public %}checked{% endif %}>
+              </label>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <label for="actu_description" class="ctrl-label">Description</label>
+            <textarea id="actu_description" name="description" class="ctrl-area"
+                      placeholder="Contenu de l'actualité...">{{ actualite.description|default:'' }}</textarea>
+          </div>
+
+          <div class="grid-2">
+            <div class="ctrl-group">
+              <label for="actu_photos" class="ctrl-label">Photo</label>
+              <div class="upload-slot">
+                <input type="file" id="actu_photos" name="photos" accept="image/*">
+              </div>
+            </div>
+            <div class="ctrl-group">
+              <label for="actu_documents" class="ctrl-label">Document</label>
+              <div class="upload-slot">
+                <input type="file" id="actu_documents" name="documents">
+              </div>
+            </div>
+          </div>
         </form>
-      </section>
+      </div>
+    </section>
 
-      <section id="debats" aria-labelledby="t-deb" class="rounded-[14px] border border-ligne bg-white p-[18px]">
-        <div class="mb-3 flex items-center justify-between">
-          <h2 id="t-deb" class="font-serif text-[19px] font-bold text-navy">Débats numérotés</h2>
-          <a href="{% url 'debat-nouveau' %}" class="text-[13px] font-bold text-navy hover:underline">+ N°{{ prochain_numero }}</a>
+    <!-- Colonne droite : Vue Actualités / Vue Rubriques & Sous-rubriques -->
+    <section class="panel-surface">
+      <div class="panel-top">
+        <div class="view-switcher">
+          <button type="button" class="view-tab-btn active" data-panel="panel-actualites">
+            Actualités ({{ actualites|length }})
+          </button>
+          <button type="button" class="view-tab-btn" data-panel="panel-rubriques">
+            Rubriques & Sous-rubriques (<span id="rubriques-total-count">{{ rubriques|length }}</span>)
+          </button>
         </div>
-        <ul class="flex flex-col gap-2">
-          {% for d in debats %}
-          <li>
-            <a href="?debat={{ d.pk }}" class="flex items-start gap-3 rounded-[10px] border px-3 py-2.5 {% if sel_debat == d.pk %}border-navy bg-navy-soft{% else %}border-ligne bg-white hover:border-navy{% endif %}">
-              <span class="min-w-[52px] flex-none rounded-[7px] px-1 py-1.5 text-center font-mono text-[13px] font-bold {% if d.statut == 'en_cours' %}bg-navy text-gold{% elif d.statut == 'cloture' %}bg-[#FBF1DA] text-gold-ink{% else %}bg-[#EEF0F3] text-gris{% endif %}">N°{{ d.numero }}</span>
-              <span class="min-w-0">
-                <b class="block text-[13px] font-semibold leading-snug">{{ d.theme }}</b>
-                <small class="mt-1 flex flex-wrap gap-2 text-xs text-gris">
-                  <span class="font-bold {% if d.statut == 'en_cours' %}text-ok{% elif d.statut == 'cloture' %}text-gold-ink{% else %}text-gris{% endif %}">{{ d.get_statut_display }}</span>
-                  <span>{{ d.nb }} contrib.</span>
-                  {% if not d.is_public %}<span>· non publié</span>{% endif %}
-                </small>
-              </span>
-            </a>
-          </li>
-          {% empty %}
-          <li class="text-[12.5px] text-gris">Aucun débat. <a href="{% url 'debat-nouveau' %}" class="font-semibold text-navy underline">Créer le débat N°1</a></li>
-          {% endfor %}
-        </ul>
-      </section>
 
-      <section class="rounded-[14px] border border-[#EBD7A3] bg-gold-soft px-[18px] py-4">
-        <span class="font-mono text-[10.5px] font-bold uppercase tracking-[.12em] text-gold-ink">Lien OPERAPLUS</span>
-        <p class="mt-1.5 text-[13px] leading-relaxed">Les débats clôturés peuvent alimenter la bibliothèque d'apprentissage d'OPERAPLUS (leçons apprises, bonnes pratiques MEAL).</p>
-      </section>
-    </aside>
-
-    <!-- ═════════ COLONNE DROITE : liste ═════════ -->
-    <section aria-labelledby="t-liste" class="flex min-w-0 flex-[999_1_560px] flex-col gap-[18px]">
-
-      {% if debat_choisi %}
-      <div class="flex flex-wrap items-center gap-x-7 gap-y-4 rounded-[14px] bg-navy px-6 py-[22px] text-white">
-        <div class="font-serif text-[42px] font-bold leading-none text-gold sm:text-[54px]">N°{{ debat_choisi.numero }}</div>
-        <div class="min-w-0 flex-[1_1_320px]">
-          <span class="font-mono text-[10.5px] font-bold uppercase tracking-[.14em] text-gold">Débat · {{ debat_choisi.get_statut_display }}{% if not debat_choisi.is_public %} · non publié{% endif %}</span>
-          <p class="mt-1.5 font-serif text-[22px] font-semibold leading-snug">{{ debat_choisi.theme }}</p>
-          <small class="mt-1.5 block text-[13px] text-[#D7DEEA]">
-            {% if debat_choisi.date_ouverture %}Du {{ debat_choisi.date_ouverture|date:"j M Y" }}{% endif %}{% if debat_choisi.date_cloture %} au {{ debat_choisi.date_cloture|date:"j M Y" }}{% endif %}{% if debat_choisi.date_ouverture or debat_choisi.date_cloture %} · {% endif %}{{ debat_choisi.nb }} contribution{{ debat_choisi.nb|pluralize }}
-          </small>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <a href="{% url 'debat-modifier' debat_choisi.pk %}" class="inline-flex min-h-11 items-center rounded-[10px] bg-gold px-4 font-bold text-navy-ink hover:bg-[#EDC260]">Modifier le débat</a>
-          <a href="?" class="inline-flex min-h-11 items-center rounded-[10px] border-[1.5px] border-white/45 px-4 font-semibold text-white hover:bg-white/10">Retirer le filtre</a>
+        <div id="actualites-filter-bar" style="display: flex; gap: 0.45rem;">
+          <input type="search" id="actu-search" class="ctrl-input"
+                 style="width: 170px; padding: 0.3rem 0.55rem; font-size: 0.76rem;" placeholder="Rechercher...">
+          <select id="actu-filter-pub" class="ctrl-select"
+                  style="width: 110px; padding: 0.3rem 0.55rem; font-size: 0.76rem;">
+            <option value="">Tous</option>
+            <option value="true">Public</option>
+            <option value="false">Privé</option>
+          </select>
         </div>
       </div>
-      {% endif %}
 
-      <div id="liste" class="overflow-hidden rounded-[14px] border border-ligne bg-white">
-        <div class="flex flex-wrap items-center gap-3 border-b border-ligne px-[18px] py-4">
-          <h2 id="t-liste" class="flex-[1_1_200px] font-serif text-[19px] font-bold text-navy">{{ titre_liste }} <span class="font-mono text-[11px] font-medium text-gris">· {{ actualites|length }}</span></h2>
-          <form method="get" role="search" class="flex flex-[1_1_360px] flex-wrap justify-end gap-2">
-            {% if sel_debat %}<input type="hidden" name="debat" value="{{ sel_debat }}">
-            {% elif sel_sous %}<input type="hidden" name="sous_rubrique" value="{{ sel_sous }}">
-            {% elif sel_rub %}<input type="hidden" name="rubrique" value="{{ sel_rub }}">{% endif %}
-            <label for="q" class="sr-only">Rechercher</label>
-            <input id="q" type="search" name="q" value="{{ recherche }}" placeholder="Rechercher un titre…" class="min-h-[42px] min-w-0 flex-[1_1_200px] rounded-[10px] border-[1.5px] border-ligne px-3 focus:border-navy focus:outline-none">
-            <label for="statut" class="sr-only">Statut</label>
-            <select id="statut" name="statut" onchange="this.form.submit()" class="min-h-[42px] rounded-[10px] border-[1.5px] border-ligne bg-white px-3 font-semibold">
-              <option value="">Tous les statuts</option>
-              <option value="publiees"{% if statut == "publiees" %} selected{% endif %}>Visibles sur le site</option>
-              <option value="privees"{% if statut == "privees" %} selected{% endif %}>Non publiées</option>
-            </select>
-            <button type="submit" class="min-h-[42px] rounded-[10px] bg-navy-soft px-3.5 font-bold text-navy hover:bg-[#DCE5F2]">Filtrer</button>
-          </form>
-        </div>
-
-        {% if actualites %}
-        <div class="overflow-x-auto">
-          <table class="w-full min-w-[760px] border-collapse">
-            <thead>
-              <tr class="bg-[#FBFAF6] text-left font-mono text-[10.5px] uppercase tracking-[.1em] text-gris">
-                <th scope="col" class="py-3 pl-[18px] pr-2.5 font-bold">Actualité</th>
-                <th scope="col" class="px-2.5 py-3 font-bold">Débat</th>
-                <th scope="col" class="px-2.5 py-3 font-bold">Date</th>
-                <th scope="col" class="px-2.5 py-3 font-bold">Statut</th>
-                <th scope="col" class="py-3 pl-2.5 pr-[18px] text-right font-bold">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for a in actualites %}
-              {% url 'admin-actualite-supprimer' a.pk as u_sup %}
-              <tr id="ligne-{{ a.pk }}" class="border-t border-[#EFEBE2] align-top hover:bg-[#FCFBF8]">
-                <td class="py-3.5 pl-[18px] pr-2.5">
-                  <div class="mb-1.5 flex flex-wrap gap-1.5">
-                    {% if a.rubrique %}<a href="?rubrique={{ a.rubrique_id }}" class="bg-gold px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[.1em] text-navy-ink">{{ a.rubrique.nom }}</a>{% else %}<span class="bg-[#EEF0F3] px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[.1em] text-gris">Sans rubrique</span>{% endif %}
-                    {% if a.sous_rubrique %}<a href="?sous_rubrique={{ a.sous_rubrique_id }}" class="bg-navy-soft px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[.1em] text-navy">{{ a.sous_rubrique.nom }}</a>{% endif %}
-                  </div>
-                  <a href="{% if u_actu %}{{ u_actu }}?modifier={{ a.pk }}#formulaire{% else %}#{% endif %}" class="font-bold leading-snug text-encre hover:underline">{{ a.intitule|default:"Sans titre" }}</a>
-                  <div class="mt-1 text-xs text-gris">{{ a.nb_connexes }} article{{ a.nb_connexes|pluralize }} connexe{{ a.nb_connexes|pluralize }}</div>
+      <!-- Onglet 1 : Table des Actualités -->
+      <div id="panel-actualites" class="scroll-zone">
+        <table class="data-grid" id="actu-table">
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>Intitulé</th>
+              <th>Rubrique / Sous-rubrique</th>
+              <th>Date</th>
+              <th>Statut</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for act in actualites %}
+              <tr data-search="{{ act.intitule|default:''|lower }} {{ act.slug|default:''|lower }}"
+                  data-public="{{ act.is_public|yesno:'true,false' }}">
+                <td>
+                  {% if act.photos %}
+                    <img src="{{ act.photos.url }}" alt="{{ act.intitule }}" class="thumb-sq">
+                  {% else %}
+                    <span class="thumb-placeholder">--</span>
+                  {% endif %}
                 </td>
-                <td class="px-2.5 py-3.5">
-                  {% if a.debat %}<a href="?debat={{ a.debat_id }}" title="{{ a.debat.theme }}" class="inline-block rounded-md bg-navy px-2.5 py-1.5 font-mono text-xs font-bold text-gold">N°{{ a.debat.numero }}</a>{% else %}<span class="text-gris">—</span>{% endif %}
-                </td>
-                <td class="whitespace-nowrap px-2.5 py-3.5 text-gris">{{ a.date|date:"j M Y"|default:"—" }}</td>
-                <td class="px-2.5 py-3.5">
-                  {% if a.is_public %}<span class="inline-block rounded-full bg-ok-soft px-2.5 py-1 text-xs font-bold text-ok">Visible</span>{% else %}<span class="inline-block rounded-full bg-warn-soft px-2.5 py-1 text-xs font-bold text-warn">Non publiée</span>{% endif %}
-                </td>
-                <td class="whitespace-nowrap py-2.5 pl-2.5 pr-[18px] text-right">
-                  <div class="inline-flex gap-1.5">
-                    <form method="post" action="{% url 'gestion-actualite-basculer' a.pk %}">
-                      {% csrf_token %}<input type="hidden" name="suivant" value="{{ suivant }}#ligne-{{ a.pk }}">
-                      <button type="submit" aria-label="{% if a.is_public %}Masquer du site{% else %}Publier sur le site{% endif %}" title="{% if a.is_public %}Masquer du site{% else %}Publier sur le site{% endif %}" class="grid h-10 w-10 place-items-center rounded-[9px] border border-ligne bg-white hover:bg-navy-soft {% if a.is_public %}text-ok{% else %}text-navy{% endif %}">
-                        <svg class="h-[17px] w-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>{% if not a.is_public %}<path d="M3 3l18 18"/>{% endif %}</svg>
-                      </button>
-                    </form>
-                    {% if u_actu %}
-                    <a href="{{ u_actu }}?modifier={{ a.pk }}#formulaire" aria-label="Modifier" title="Modifier" class="grid h-10 w-10 place-items-center rounded-[9px] border border-ligne bg-white text-navy hover:bg-navy-soft">
-                      <svg class="h-[17px] w-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>
-                    </a>
+                <td>
+                  <div style="font-weight: 600;">{{ act.intitule|default:"Sans titre" }}</div>
+                  <div style="font-size: 0.72rem; color: var(--ink-soft);">
+                    {{ act.slug|default:"" }}
+                    {% if act.documents %}
+                      · <a href="{{ act.documents.url }}" target="_blank" style="color: var(--ok-ink); text-decoration: none;">Document</a>
                     {% endif %}
-                    {% if u_sup %}
-                    <form method="post" action="{{ u_sup }}" onsubmit="return confirm('Supprimer définitivement « {{ a.intitule|escapejs }} » ?')">
+                  </div>
+                </td>
+                <td>
+                  <div>{{ act.rubrique|default:"-" }}</div>
+                  {% if act.sous_rubrique %}
+                    <div style="font-size: 0.72rem; color: var(--ink-soft);">{{ act.sous_rubrique }}</div>
+                  {% endif %}
+                </td>
+                <td style="white-space: nowrap; color: var(--ink-soft);">{{ act.date|date:"d/m/Y"|default:"-" }}</td>
+                <td>
+                  {% if act.is_public %}
+                    <span class="pill-state pill-pub">Public</span>
+                  {% else %}
+                    <span class="pill-state pill-draft">Privé</span>
+                  {% endif %}
+                </td>
+                <td style="text-align: right; white-space: nowrap;">
+                  <button type="button" class="icon-btn edit btn-actu-edit" title="Modifier"
+                          data-id="{{ act.id }}"
+                          data-intitule="{{ act.intitule|default:'' }}"
+                          data-description="{{ act.description|default:'' }}"
+                          data-rubrique="{{ act.rubrique_id|default:'' }}"
+                          data-sous-rubrique="{{ act.sous_rubrique_id|default:'' }}"
+                          data-date="{{ act.date|date:'Y-m-d'|default:'' }}"
+                          data-public="{{ act.is_public|yesno:'true,false' }}"
+                          data-slug="{{ act.slug|default:'' }}">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 20h9"></path>
+                      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                  </button>
+                  <form method="post" action="{% url 'supprimer_actualite' act.id %}" style="display: inline;"
+                        onsubmit="return confirm('Supprimer cette actualité ?');">
+                    {% csrf_token %}
+                    <button type="submit" class="icon-btn del" title="Supprimer">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6l-1 14H6L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                      </svg>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="6" style="text-align: center; padding: 2rem; color: var(--ink-soft);">
+                  Aucune actualité enregistrée.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Onglet 2 : Liste structurée des Rubriques et Sous-rubriques -->
+      <div id="panel-rubriques" class="scroll-zone" style="display: none;">
+        <div class="taxo-grid" id="rubriques-cards-container">
+          {% for r in rubriques %}
+            <div class="taxo-card" data-rubrique-card="{{ r.id }}">
+              <div class="taxo-card-head">
+                <div>
+                  <div class="taxo-card-title">{{ r }}</div>
+                  <div style="font-size: 0.7rem; color: var(--ink-soft);">
+                    {{ r.sous_rubriques.all|length }} sous-rubrique(s)
+                  </div>
+                </div>
+                <div style="display: flex; gap: 0.35rem;">
+                  <button type="button" class="icon-btn edit btn-quick-add-sub"
+                          data-rubrique-id="{{ r.id }}" title="Ajouter une sous-rubrique">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="12" y1="5" x2="12" y2="19"></line>
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                  </button>
+                  <form method="post" action="{% url 'supprimer_rubrique' r.id %}" style="display: inline;"
+                        onsubmit="return confirm('Supprimer cette rubrique ?');">
+                    {% csrf_token %}
+                    <button type="submit" class="icon-btn del" title="Supprimer la rubrique">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6l-1 14H6L5 6"></path>
+                      </svg>
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <div class="sub-chip-list" data-sublist-for="{{ r.id }}">
+                {% for sr in r.sous_rubriques.all %}
+                  <span class="sub-chip">
+                    <span>{{ sr }}</span>
+                    <form method="post" action="{% url 'supprimer_sous_rubrique' sr.id %}" style="display: inline;"
+                          onsubmit="return confirm('Supprimer cette sous-rubrique ?');">
                       {% csrf_token %}
-                      <button type="submit" aria-label="Supprimer" title="Supprimer" class="grid h-10 w-10 place-items-center rounded-[9px] border border-[#F0D2CC] bg-white text-rouge hover:bg-rouge-soft">
-                        <svg class="h-[17px] w-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
-                      </button>
+                      <button type="submit" title="Supprimer">&times;</button>
                     </form>
-                    {% endif %}
-                  </div>
-                </td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
+                  </span>
+                {% empty %}
+                  <span class="empty-sub-hint" style="font-size: 0.74rem; color: var(--ink-soft);">
+                    Aucune sous-rubrique associée
+                  </span>
+                {% endfor %}
+              </div>
+            </div>
+          {% empty %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 2rem; color: var(--ink-soft);">
+              Aucune rubrique enregistrée.
+            </div>
+          {% endfor %}
         </div>
-        {% else %}
-        <p class="px-[18px] py-8 text-center text-gris">
-          {% if recherche or statut %}Aucune actualité ne correspond à ce filtre.
-          {% elif debat_choisi %}Aucune contribution pour l'instant. <a href="{% url 'debat-modifier' debat_choisi.pk %}#contributions" class="font-semibold text-navy underline">Rattacher des actualités au débat N°{{ debat_choisi.numero }}</a>
-          {% else %}Aucune actualité dans ce classement pour l'instant.{% endif %}
-        </p>
-        {% endif %}
       </div>
     </section>
   </div>
-</main>
-</body>
-</html>
+
+  <!-- Modale ajout Rubrique / Sous-rubrique -->
+  <div class="taxo-backdrop" id="taxo-modal-backdrop" aria-hidden="true">
+    <div class="taxo-modal">
+      <div class="taxo-tabs">
+        <button type="button" class="taxo-tab active" data-tab="rubrique">+ Nouvelle Rubrique</button>
+        <button type="button" class="taxo-tab" data-tab="sous_rubrique">+ Nouvelle Sous-rubrique</button>
+      </div>
+
+      <div class="panel-content">
+        <div id="taxo-feedback" style="display: none; font-size: 0.78rem; padding: 0.5rem 0.7rem; border-radius: 6px; margin-bottom: 0.75rem;"></div>
+
+        <!-- Formulaire Rubrique -->
+        <form id="form-add-rubrique" method="post" action="{% url 'ajouter_rubrique' %}">
+          {% csrf_token %}
+          <div class="ctrl-group">
+            <label for="rubrique_nom" class="ctrl-label">Nom de la rubrique</label>
+            <input type="text" id="rubrique_nom" name="nom" class="ctrl-input" placeholder="Ex. Institutionnel" required>
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem;">
+            <button type="button" class="btn-ui btn-ghost-ui btn-close-taxo">Fermer</button>
+            <button type="submit" class="btn-ui btn-save">Créer rubrique</button>
+          </div>
+        </form>
+
+        <!-- Formulaire Sous-rubrique -->
+        <form id="form-add-sous-rubrique" method="post" action="{% url 'ajouter_sous_rubrique' %}" style="display: none;">
+          {% csrf_token %}
+          <div class="ctrl-group">
+            <label for="sous_rubrique_parent" class="ctrl-label">Rubrique parente</label>
+            <select id="sous_rubrique_parent" name="rubrique_id" class="ctrl-select" required>
+              <option value="">-- Choisir une rubrique --</option>
+              {% for r in rubriques %}
+                <option value="{{ r.id }}">{{ r }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <label for="sous_rubrique_nom" class="ctrl-label">Nom de la sous-rubrique</label>
+            <input type="text" id="sous_rubrique_nom" name="nom" class="ctrl-input" placeholder="Ex. Communiqués" required>
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem;">
+            <button type="button" class="btn-ui btn-ghost-ui btn-close-taxo">Fermer</button>
+            <button type="submit" class="btn-ui btn-save">Créer sous-rubrique</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const form = document.getElementById("actu-form");
+    const idInput = document.getElementById("actu_id");
+    const intituleInput = document.getElementById("actu_intitule");
+    const descInput = document.getElementById("actu_description");
+    const rubSelect = document.getElementById("actu_rubrique");
+    const sousRubSelect = document.getElementById("actu_sous_rubrique");
+    const dateInput = document.getElementById("actu_date");
+    const pubInput = document.getElementById("actu_is_public");
+    const formTitle = document.getElementById("actu-form-title");
+    const slugTag = document.getElementById("actu-slug-tag");
+    const resetBtn = document.getElementById("btn-reset-actu");
+    const defaultAction = form.getAttribute("action");
+
+    // Cache local des sous-rubriques par rubrique_id
+    const sousRubriquesCache = {};
+
+    /**
+     * Charge dynamiquement les sous-rubriques de la rubrique choisie
+     * depuis /rubriques/<id>/sous-rubriques/ et alimente le select.
+     */
+    async function chargerSousRubriques(rubriqueId, selectedSousRubriqueId = "") {
+      if (!rubriqueId) {
+        sousRubSelect.innerHTML = '<option value="">-- Sélectionnez d\'abord une rubrique --</option>';
+        sousRubSelect.disabled = true;
+        return;
+      }
+
+      sousRubSelect.disabled = true;
+      sousRubSelect.innerHTML = '<option value="">Chargement...</option>';
+
+      try {
+        let items = sousRubriquesCache[rubriqueId];
+        if (!items) {
+          const response = await fetch(`/rubriques/${rubriqueId}/sous-rubriques/`, {
+            headers: { "X-Requested-With": "XMLHttpRequest" },
+          });
+          if (!response.ok) throw new Error("Erreur de chargement");
+          const payload = await response.json();
+          items = payload.sous_rubriques || [];
+          sousRubriquesCache[rubriqueId] = items;
+        }
+
+        sousRubSelect.innerHTML = "";
+        if (items.length === 0) {
+          sousRubSelect.add(new Option("-- Aucune sous-rubrique disponible --", ""));
+        } else {
+          sousRubSelect.add(new Option("-- Choisir une sous-rubrique --", ""));
+          items.forEach((sr) => {
+            const isSelected = String(sr.id) === String(selectedSousRubriqueId);
+            sousRubSelect.add(new Option(sr.nom, sr.id, isSelected, isSelected));
+          });
+        }
+        sousRubSelect.disabled = false;
+      } catch (err) {
+        sousRubSelect.innerHTML = '<option value="">Erreur de chargement</option>';
+        sousRubSelect.disabled = false;
+      }
+    }
+
+    // Déclenchement automatique dès qu'on choisit une rubrique
+    rubSelect.addEventListener("change", () => {
+      chargerSousRubriques(rubSelect.value, "");
+    });
+
+    // Initialisation si une rubrique est déjà présélectionnée au rendu
+    if (rubSelect.value) {
+      chargerSousRubriques(rubSelect.value, "{{ actualite.sous_rubrique_id|default:'' }}");
+    }
+
+    // Réinitialiser le formulaire
+    resetBtn.addEventListener("click", () => {
+      form.reset();
+      idInput.value = "";
+      form.setAttribute("action", defaultAction);
+      formTitle.textContent = "Nouvelle actualité";
+      slugTag.textContent = "";
+      chargerSousRubriques("", "");
+    });
+
+    // Édition d'une actualité existante
+    document.querySelectorAll(".btn-actu-edit").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.dataset.id;
+        idInput.value = id;
+        intituleInput.value = btn.dataset.intitule || "";
+        descInput.value = btn.dataset.description || "";
+        rubSelect.value = btn.dataset.rubrique || "";
+        await chargerSousRubriques(rubSelect.value, btn.dataset.sousRubrique || "");
+        dateInput.value = btn.dataset.date || "";
+        pubInput.checked = btn.dataset.public === "true";
+        slugTag.textContent = btn.dataset.slug ? `/${btn.dataset.slug}` : "";
+        formTitle.textContent = `Modifier #${id}`;
+        form.setAttribute("action", `/actualites/${id}/enregistrer/`);
+        intituleInput.focus();
+      });
+    });
+
+    // Bascule entre liste Actualités et liste Rubriques/Sous-rubriques
+    const viewTabs = document.querySelectorAll(".view-tab-btn");
+    const panelActu = document.getElementById("panel-actualites");
+    const panelRub = document.getElementById("panel-rubriques");
+    const filterBar = document.getElementById("actualites-filter-bar");
+
+    viewTabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        viewTabs.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.panel;
+        panelActu.style.display = target === "panel-actualites" ? "block" : "none";
+        panelRub.style.display = target === "panel-rubriques" ? "block" : "none";
+        filterBar.style.display = target === "panel-actualites" ? "flex" : "none";
+      });
+    });
+
+    // Recherche et filtre sur les actualités
+    const searchInput = document.getElementById("actu-search");
+    const pubFilter = document.getElementById("actu-filter-pub");
+    const rows = Array.from(document.querySelectorAll("#actu-table tbody tr[data-search]"));
+
+    function runFilters() {
+      const q = searchInput.value.trim().toLowerCase();
+      const pub = pubFilter.value;
+      rows.forEach((tr) => {
+        const okText = !q || tr.dataset.search.includes(q);
+        const okPub = !pub || tr.dataset.public === pub;
+        tr.style.display = okText && okPub ? "" : "none";
+      });
+    }
+
+    searchInput.addEventListener("input", runFilters);
+    pubFilter.addEventListener("change", runFilters);
+
+    // Modale ajout Rubrique / Sous-rubrique
+    const backdrop = document.getElementById("taxo-modal-backdrop");
+    const openTaxoBtn = document.getElementById("btn-open-taxo");
+    const tabs = document.querySelectorAll(".taxo-tab");
+    const formRub = document.getElementById("form-add-rubrique");
+    const formSousRub = document.getElementById("form-add-sous-rubrique");
+    const sousRubParentSelect = document.getElementById("sous_rubrique_parent");
+    const feedbackEl = document.getElementById("taxo-feedback");
+    const rubCardsContainer = document.getElementById("rubriques-cards-container");
+    const rubTotalCount = document.getElementById("rubriques-total-count");
+
+    function switchTab(tabName, preselectedRubId = null) {
+      tabs.forEach((t) => t.classList.toggle("active", t.dataset.tab === tabName));
+      formRub.style.display = tabName === "rubrique" ? "block" : "none";
+      formSousRub.style.display = tabName === "sous_rubrique" ? "block" : "none";
+      feedbackEl.style.display = "none";
+      if (tabName === "sous_rubrique") {
+        const targetRub = preselectedRubId || rubSelect.value;
+        if (targetRub) sousRubParentSelect.value = targetRub;
+      }
+    }
+
+    function openModal(tabName = "rubrique", preselectedRubId = null) {
+      switchTab(tabName, preselectedRubId);
+      backdrop.classList.add("is-open");
+    }
+
+    function closeModal() {
+      backdrop.classList.remove("is-open");
+    }
+
+    openTaxoBtn.addEventListener("click", () => openModal("rubrique"));
+    document.querySelectorAll(".inline-add-link").forEach((btn) => {
+      btn.addEventListener("click", () => openModal(btn.dataset.taxoTab));
+    });
+    document.querySelectorAll(".btn-quick-add-sub").forEach((btn) => {
+      btn.addEventListener("click", () => openModal("sous_rubrique", btn.dataset.rubriqueId));
+    });
+    document.querySelectorAll(".btn-close-taxo").forEach((btn) => {
+      btn.addEventListener("click", closeModal);
+    });
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => switchTab(tab.dataset.tab));
+    });
+
+    function showFeedback(message, isError = false) {
+      feedbackEl.textContent = message;
+      feedbackEl.style.display = "block";
+      feedbackEl.style.background = isError ? "rgba(244, 63, 94, 0.16)" : "rgba(0, 160, 157, 0.16)";
+      feedbackEl.style.color = isError ? "#fb7185" : "#2dd4bf";
+    }
+
+    // Création AJAX d'une Rubrique + mise à jour immédiate du select et de la liste visuelle
+    formRub.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const resp = await fetch(formRub.action, {
+        method: "POST",
+        body: new FormData(formRub),
+        headers: { "X-Requested-With": "XMLHttpRequest" },
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        showFeedback(data.error || "Erreur lors de la création.", true);
+        return;
+      }
+
+      rubSelect.add(new Option(data.nom, data.id, true, true));
+      sousRubParentSelect.add(new Option(data.nom, data.id, false, false));
+      sousRubriquesCache[data.id] = [];
+      await chargerSousRubriques(data.id, "");
+
+      // Ajouter la carte dans l'onglet Rubriques & Sous-rubriques
+      const card = document.createElement("div");
+      card.className = "taxo-card";
+      card.setAttribute("data-rubrique-card", data.id);
+      card.innerHTML = `
+        <div class="taxo-card-head">
+          <div>
+            <div class="taxo-card-title">${data.nom}</div>
+            <div style="font-size: 0.7rem; color: var(--ink-soft);">0 sous-rubrique(s)</div>
+          </div>
+          <button type="button" class="icon-btn edit btn-quick-add-sub" data-rubrique-id="${data.id}" title="Ajouter une sous-rubrique">+</button>
+        </div>
+        <div class="sub-chip-list" data-sublist-for="${data.id}">
+          <span class="empty-sub-hint" style="font-size: 0.74rem; color: var(--ink-soft);">Aucune sous-rubrique associée</span>
+        </div>
+      `;
+      card.querySelector(".btn-quick-add-sub").addEventListener("click", () => openModal("sous_rubrique", data.id));
+      rubCardsContainer.appendChild(card);
+      rubTotalCount.textContent = Number(rubTotalCount.textContent || 0) + 1;
+
+      formRub.reset();
+      showFeedback(`Rubrique "${data.nom}" ajoutée.`);
+    });
+
+    // Création AJAX d'une Sous-rubrique + rechargement immédiat de la liste dépendante
+    formSousRub.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const resp = await fetch(formSousRub.action, {
+        method: "POST",
+        body: new FormData(formSousRub),
+        headers: { "X-Requested-With": "XMLHttpRequest" },
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        showFeedback(data.error || "Erreur lors de la création.", true);
+        return;
+      }
+
+      // Invalider le cache pour forcer le rechargement des sous-rubriques de cette rubrique
+      delete sousRubriquesCache[data.rubrique_id];
+      rubSelect.value = data.rubrique_id;
+      await chargerSousRubriques(data.rubrique_id, data.id);
+
+      // Ajouter le badge dans la carte correspondante de l'onglet Rubriques
+      const subList = document.querySelector(`[data-sublist-for="${data.rubrique_id}"]`);
+      if (subList) {
+        const emptyHint = subList.querySelector(".empty-sub-hint");
+        if (emptyHint) emptyHint.remove();
+        const chip = document.createElement("span");
+        chip.className = "sub-chip";
+        chip.innerHTML = `<span>${data.nom}</span>`;
+        subList.appendChild(chip);
+      }
+
+      formSousRub.reset();
+      showFeedback(`Sous-rubrique "${data.nom}" ajoutée.`);
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,51 +1,210 @@
-<!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% if debat %}Débat N°{{ debat.numero }}{% else %}Nouveau débat{% endif %} · MEAL Afrique</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-tailwind.config = {
-  theme: { extend: {
-    colors: {
-      navy: { DEFAULT: '#14284B', ink: '#0E1C36', soft: '#EAF0F8' },
-      gold: { DEFAULT: '#E3B23C', ink: '#8A6310', soft: '#FFF8E6' },
-      paper: '#F6F3EC', ligne: '#E2DDD2', encre: '#1B1F27', gris: '#5B6373',
-      ok: { DEFAULT: '#1F7A4D', soft: '#E5F3EB' }, warn: { DEFAULT: '#8F4A0E', soft: '#FBEBDD' }, rouge: { DEFAULT: '#A3311F', soft: '#FBEAE7' }
-    },
-    fontFamily: { serif: ['Fraunces', 'Georgia', 'serif'], sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'], mono: ['"JetBrains Mono"', 'monospace'] }
-  } }
-}
-</script>
-</head>
-<body class="bg-paper font-sans text-[14px] leading-normal text-encre antialiased">
-{% url 'gestion-editoriale' as u_gestion %}{% url 'admin-actualites' as u_actu %}{% url 'admin-mail-groupe' as u_mail %}{% url 'admin-synchronisations' as u_sync %}
+{%extends '../dashboard.html'%}
+{%block main%}
 
-<!-- ═════════ BARRE DU HAUT ═════════ -->
-<header class="bg-navy text-white">
-  <div class="mx-auto flex min-h-16 max-w-[1320px] flex-wrap items-center gap-x-7 gap-y-2 px-6 py-2">
-    <a href="{{ u_gestion }}" class="flex items-center gap-2.5 text-white no-underline">
-      <span class="grid h-[34px] w-[34px] place-items-center rounded-lg bg-gold font-mono text-xs font-bold text-navy-ink">MA</span>
-      <span class="font-serif text-[19px] font-bold">MEAL Afrique</span>
-      <span class="font-mono text-[10.5px] uppercase tracking-[.12em] text-gold">Espace admin</span>
-    </a>
-    <nav aria-label="Menu admin" class="flex flex-1 flex-wrap gap-1">
-      <a href="{{ u_gestion }}" aria-current="page" class="rounded-lg bg-white/10 px-3.5 py-2.5 font-semibold text-white">Actualités &amp; débats</a>
-      {% if u_actu %}<a href="{{ u_actu }}" class="rounded-lg px-3.5 py-2.5 text-[#D7DEEA] hover:bg-white/10 hover:text-white">Saisie des actualités</a>{% endif %}
-      {% if u_mail %}<a href="{{ u_mail }}" class="rounded-lg px-3.5 py-2.5 text-[#D7DEEA] hover:bg-white/10 hover:text-white">Communication</a>{% endif %}
-      {% if u_sync %}<a href="{{ u_sync }}" class="rounded-lg px-3.5 py-2.5 text-[#D7DEEA] hover:bg-white/10 hover:text-white">Données</a>{% endif %}
-    </nav>
-    {% if operaplus_url %}
-    <a href="{{ operaplus_url }}" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center gap-2 rounded-full border-[1.5px] border-gold px-3.5 text-[13px] font-semibold text-gold hover:bg-gold hover:text-navy-ink">
-      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/></svg>
-      Ouvrir OPERAPLUS
-    </a>
-    {% endif %}
-  </div>
-</header>
+{% comment %}
+  ← ajout : fond sombre retiré. Cette feuille repeint la colonne du formulaire aux couleurs
+  de l'espace admin (papier, bleu marine, or), par-dessus les classes Tailwind existantes,
+  qui ne sont ni retirées ni renommées.
+{% endcomment %}
+<style>
+  .dbt-clair{
+    --c-navy:var(--navy,#0D2B5C); --c-navy2:var(--navy-2,#1F3864); --c-navy-soft:var(--navy-soft,#EEF2F8);
+    --c-gold:var(--gold,#C9A227); --c-gold-soft:var(--gold-soft,#F4ECD3); --c-gold-txt:var(--gold-txt,#8A6510);
+    --c-paper:var(--paper,#FBF9F4); --c-line:#E6E0D2; --c-line2:#EFEBE2; --c-ink:#14213D; --c-muted:#5E6676;
+    --c-ok:#1E7A52; --c-err:#B3412E; --c-err-soft:#FBEDEA;
+    color:var(--c-ink);
+  }
+  /* cartes */
+  .dbt-clair section{background:#fff;border:1px solid var(--c-line);border-top:4px solid var(--c-navy);border-radius:12px;padding:22px 24px;box-shadow:none}
+  .dbt-clair #form-debat > section:nth-of-type(2){border-top-color:var(--c-gold)}
+  .dbt-clair section#contributions{border-top-color:#6B8BC2}
+  .dbt-clair section.dbt-danger{border:1px solid #F0C7BF;border-left:4px solid var(--c-err);background:#FFFBFA}
+  @media (max-width:560px){.dbt-clair section{padding:18px 16px}}
+  .dbt-clair section h2{font-family:var(--serif,"Fraunces",Georgia,serif);font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--c-navy);border-color:var(--c-line2)}
+  .dbt-clair section h2 + span, .dbt-clair section .rounded-full{background:var(--c-navy-soft);color:var(--c-navy)}
+  .dbt-clair section.dbt-danger h2{color:var(--c-err)}
+
+  /* textes */
+  .dbt-clair label{font-size:13.5px;font-weight:600;color:var(--c-ink)}
+  .dbt-clair small, .dbt-clair .text-slate-400{color:var(--c-muted)}
+  .dbt-clair .text-rose-400, .dbt-clair .text-rose-300{color:var(--c-err)}
+  .dbt-clair [role="alert"]{background:var(--c-err-soft);border-color:#F0C7BF;color:#8E3222}
+
+  /* champs */
+  .dbt-clair input:not([type=checkbox]):not([type=file]), .dbt-clair select, .dbt-clair textarea{
+    height:auto;min-height:44px;background:var(--c-paper);border:1.5px solid var(--c-line);border-radius:10px;color:var(--c-ink);font-size:15px;
+    transition:border-color .15s, box-shadow .15s, background .15s}
+  .dbt-clair textarea{padding:12px 14px;line-height:1.55}
+  .dbt-clair input::placeholder, .dbt-clair textarea::placeholder{color:#9AA1AD}
+  .dbt-clair input:not([type=checkbox]):not([type=file]):hover, .dbt-clair select:hover, .dbt-clair textarea:hover{border-color:#C9C2B2}
+  .dbt-clair input:not([type=checkbox]):not([type=file]):focus, .dbt-clair select:focus, .dbt-clair textarea:focus{
+    outline:none;background:#fff;border-color:var(--c-navy);box-shadow:0 0 0 3px rgba(201,162,39,.28)}
+
+  /* champs en erreur (après les règles générales, pour passer devant) */
+  .dbt-clair input.border-rose-500.border-rose-500, .dbt-clair select.border-rose-500.border-rose-500{border-color:var(--c-err);background:var(--c-err-soft)}
+
+  /* numéro : « N° » + champ dans le même cadre */
+  .dbt-clair div:has(> #id_numero){background:var(--c-paper);border:1.5px solid var(--c-line);border-radius:10px;transition:border-color .15s, box-shadow .15s}
+  .dbt-clair div:has(> #id_numero):focus-within{border-color:var(--c-navy);background:#fff;box-shadow:0 0 0 3px rgba(201,162,39,.28)}
+  .dbt-clair div:has(> #id_numero) > span{background:var(--c-navy-soft);border-color:var(--c-line);color:var(--c-navy);font-size:13px;padding:0 12px}
+  .dbt-clair #id_numero{border:0;background:transparent;box-shadow:none;font-size:16px;color:var(--c-navy);min-height:44px}
+  .dbt-clair #id_numero:focus{box-shadow:none;background:transparent}
+
+  .dbt-clair div.border-rose-500:has(> #id_numero){border-color:var(--c-err);background:var(--c-err-soft)}
+
+  /* image */
+  .dbt-clair input[type=file]{min-height:44px;background:var(--c-paper);border:1.5px dashed var(--c-line);border-radius:10px;color:var(--c-muted);font-size:13px;padding:8px}
+  .dbt-clair input[type=file].border-rose-500{border-color:var(--c-err)}
+  .dbt-clair input[type=file]::file-selector-button{background:var(--c-navy-soft);color:var(--c-navy);border-radius:7px;font-weight:700}
+  .dbt-clair input[type=file]:hover::file-selector-button{background:#DFE6F2}
+  .dbt-clair div:has(> img[alt=""]){background:var(--c-paper);border-color:var(--c-line)}
+  .dbt-clair div:has(> img[alt=""]) label{color:var(--c-ink);font-weight:600;font-size:13px}
+  .dbt-clair input[type=checkbox]{accent-color:var(--c-navy)}
+  .dbt-clair input[name=supprimer_image]{accent-color:var(--c-err)}
+
+  /* barre d'action collante */
+  .dbt-clair #form-debat > .sticky{background:rgba(255,255,255,.96);border:1px solid var(--c-line);border-top:3px solid var(--c-gold);border-radius:12px;padding:14px 18px;
+    box-shadow:0 18px 40px -22px rgba(8,28,61,.45)}
+  .dbt-clair #form-debat > .sticky label{font-size:14.5px}
+  .dbt-clair #form-debat > .sticky input[type=checkbox]{width:18px;height:18px}
+  .dbt-clair #form-debat > .sticky a, .dbt-clair #form-debat > .sticky button{min-height:44px;height:auto;border-radius:10px;font-family:var(--mono,ui-monospace,monospace);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+  .dbt-clair #form-debat > .sticky a{background:#fff;border:1.5px solid var(--c-line);color:var(--c-navy)}
+  .dbt-clair #form-debat > .sticky a:hover{border-color:var(--c-navy);background:#fff;color:var(--c-navy)}
+  .dbt-clair #form-debat > .sticky button{background:var(--c-navy);color:#fff}
+  .dbt-clair #form-debat > .sticky button:hover{background:var(--c-navy2);box-shadow:0 12px 24px -14px rgba(13,43,92,.7)}
+  @media (max-width:560px){.dbt-clair #form-debat > .sticky > div{width:100%}.dbt-clair #form-debat > .sticky > div > *{flex:1;justify-content:center}}
+
+  /* contributions */
+  .dbt-clair #contributions form.mb-4 button{min-height:44px;height:auto;background:var(--c-gold);color:#081C3D;border-radius:10px;font-family:var(--mono,ui-monospace,monospace);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+  .dbt-clair #contributions form.mb-4 button:hover{background:#D8B33A}
+  .dbt-clair #contributions li{background:var(--c-paper);border:1px solid var(--c-line);border-left:3px solid var(--c-navy);border-radius:10px;padding:12px 14px}
+  .dbt-clair #contributions li.py-2{background:transparent;border:1.5px dashed var(--c-line);padding:18px;text-align:center;font-size:13.5px;color:var(--c-muted)}
+  .dbt-clair #contributions li .rounded{background:var(--c-gold-soft);color:var(--c-gold-txt);border-radius:6px}
+  .dbt-clair #contributions li .bg-slate-800{background:#F3EFE6;color:#7A6A4A}
+  .dbt-clair #contributions li a{color:var(--c-ink);font-weight:600;font-size:14.5px}
+  .dbt-clair #contributions li a:hover{color:var(--c-navy)}
+  .dbt-clair #contributions li small{font-family:var(--mono,ui-monospace,monospace);font-size:11.5px}
+  .dbt-clair #contributions li button{width:36px;height:36px;background:#fff;border:1.5px solid var(--c-line);color:var(--c-muted)}
+  .dbt-clair #contributions li button:hover{border-color:var(--c-err);background:var(--c-err-soft);color:var(--c-err)}
+
+  @media (max-width:640px){.dbt-clair #contributions li a{white-space:normal;overflow:visible}}   /* titre complet sur téléphone */
+
+  /* suppression */
+  .dbt-clair .dbt-danger p{font-size:13.5px}
+  .dbt-clair .dbt-danger button{min-height:44px;height:auto;background:#fff;border:1.5px solid #F0C7BF;color:var(--c-err);border-radius:10px;font-size:13px;font-weight:700}
+  .dbt-clair .dbt-danger button:hover{background:var(--c-err);border-color:var(--c-err);color:#fff}
+
+  /* modération (← ajout) */
+  .dbt-clair .dbt-inter{padding:12px 14px;border:1px solid var(--c-line);border-left:3px solid var(--c-navy);border-radius:10px;background:var(--c-paper)}
+  .dbt-clair .dbt-masquee{border-left-color:var(--c-err);background:#FFF8F6}
+  .dbt-clair .dbt-inter-haut{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13.5px}
+  .dbt-clair .dbt-inter-haut small{margin-left:auto;font-family:var(--mono,monospace);font-size:11.5px}
+  .dbt-clair .dbt-pos{padding:1px 8px;border-radius:99px;background:var(--c-gold-soft);color:var(--c-gold-txt);font-size:11.5px;font-weight:700}
+  .dbt-clair .dbt-signal{padding:1px 8px;border-radius:99px;background:var(--c-err-soft);color:var(--c-err);font-size:11.5px;font-weight:700}
+  .dbt-clair .dbt-inter p{margin-top:6px;font-size:14px;color:var(--c-ink)}
+  .dbt-clair .dbt-motif{color:var(--c-err)!important;font-weight:600;font-size:13px!important}
+  .dbt-clair .dbt-moderer{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .dbt-clair .dbt-moderer input[type=text]{flex:1 1 200px;min-height:38px}
+  .dbt-clair .dbt-moderer button{min-height:38px;padding:0 14px;border-radius:9px;border:1.5px solid #F0C7BF;background:#fff;color:var(--c-err);font-size:13px;font-weight:700}
+  .dbt-clair .dbt-moderer button.dbt-ok{border-color:#BFE3CF;color:var(--c-ok)}
+
+  /* co-signataires */
+  .dbt-clair .dbt-aide{font-size:13px;color:var(--c-muted);margin-bottom:12px}
+  .dbt-clair .dbt-participants{list-style:none;display:grid;gap:8px;margin:0 0 14px;padding:0}
+  .dbt-clair .dbt-participants label{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(80px,180px) 48px;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--c-line);border-radius:10px;background:var(--c-paper);cursor:pointer;font-size:14px}
+  .dbt-clair .dbt-participants input{width:18px;height:18px;accent-color:var(--c-navy)}
+  .dbt-clair .dbt-participants label:has(input:checked){border-color:var(--c-navy);background:var(--c-navy-soft)}
+  .dbt-clair .dbt-nom b{display:block;color:var(--c-ink)}
+  .dbt-clair .dbt-nom small{display:block;font-size:12px;color:var(--c-muted)}
+  .dbt-clair .dbt-part{height:8px;border-radius:99px;background:var(--c-line2);overflow:hidden}
+  .dbt-clair .dbt-part i{display:block;height:100%;background:var(--c-gold);border-radius:99px}
+  .dbt-clair .dbt-pct{text-align:right;font-family:var(--mono,monospace);font-size:12.5px;font-weight:700;color:var(--c-ink)}
+  .dbt-clair .dbt-propose .dbt-pct{color:var(--c-gold-txt)}
+  .dbt-clair .dbt-proposer{min-height:34px;padding:0 12px;border-radius:8px;border:1.5px solid var(--c-line);background:#fff;color:var(--c-navy);font-size:12.5px;font-weight:700}
+  .dbt-clair .dbt-enregistrer{min-height:44px;padding:0 18px;border-radius:10px;background:var(--c-navy);color:#fff;font-size:13.5px;font-weight:700}
+  .dbt-clair .dbt-enregistrer:hover{background:var(--c-navy2)}
+  @media (max-width:560px){.dbt-clair .dbt-participants label{grid-template-columns:20px 1fr 48px}.dbt-clair .dbt-part{display:none}}
+
+  /* ← ajout : contributeurs (table de liaison) */
+  .dbt-clair .dbt-compte{display:inline-grid;place-items:center;min-width:24px;height:22px;margin-left:6px;padding:0 7px;border-radius:99px;background:var(--c-navy-soft);color:var(--c-navy);font-size:12px;font-weight:700;vertical-align:middle}
+  .dbt-clair .dbt-recherche{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;border:1.5px solid var(--c-line);border-radius:10px;background:var(--c-paper)}
+  .dbt-clair .dbt-recherche:focus-within{border-color:var(--c-navy);background:#fff;box-shadow:0 0 0 3px rgba(13,43,92,.1)}
+  .dbt-clair .dbt-recherche svg{width:18px;height:18px;color:var(--c-muted);flex:none}
+  .dbt-clair .dbt-recherche input{flex:1;min-width:0;height:44px;border:0;background:transparent;font:inherit;font-size:15px;color:var(--c-ink);outline:none}
+  .dbt-clair .dbt-resultats{list-style:none;margin:8px 0 0;padding:6px;border:1px solid var(--c-line);border-radius:12px;background:#fff;max-height:320px;overflow:auto;box-shadow:0 18px 36px -24px rgba(13,43,92,.4)}
+  .dbt-clair .dbt-resultats li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;cursor:pointer;font-size:14px}
+  .dbt-clair .dbt-resultats li:hover,.dbt-clair .dbt-resultats li:focus{background:var(--c-navy-soft);outline:none}
+  .dbt-clair .dbt-resultats .dbt-nom{flex:1;min-width:0}
+  .dbt-clair .dbt-plus{font-size:12.5px;font-weight:700;color:var(--c-navy)}
+  .dbt-clair .dbt-rien{cursor:default!important;color:var(--c-muted)}
+  .dbt-clair .dbt-selection{margin-top:12px;padding:14px;border:1px solid var(--c-line);border-radius:12px;background:var(--c-paper)}
+  .dbt-clair .dbt-puces{display:flex;flex-wrap:wrap;gap:8px}
+  .dbt-clair .dbt-puce{display:inline-flex;align-items:center;gap:8px;padding:4px 6px 4px 4px;border-radius:999px;background:#fff;border:1px solid var(--c-line);font-size:13.5px;font-weight:600;animation:dbtApparait .25s ease both}
+  .dbt-clair .dbt-puce .dbt-av{width:28px;height:28px;font-size:11px}
+  .dbt-clair .dbt-puce button{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;color:var(--c-muted);font-size:16px;line-height:1}
+  .dbt-clair .dbt-puce button:hover{background:var(--c-err-soft);color:var(--c-err)}
+  @keyframes dbtApparait{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+  .dbt-clair .dbt-ajout-bas{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+  .dbt-clair .dbt-ajout-bas label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+  .dbt-clair .dbt-select{min-height:38px;padding:0 10px;border:1.5px solid var(--c-line);border-radius:9px;background:#fff;font:inherit;font-size:13.5px;color:var(--c-ink)}
+  .dbt-clair .dbt-liens{list-style:none;display:grid;gap:8px;margin:16px 0 0;padding:0}
+  .dbt-clair .dbt-liens li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--c-line);border-radius:12px;background:var(--c-paper)}
+  .dbt-clair .dbt-liens .dbt-nom{flex:1 1 200px;min-width:0}
+  .dbt-clair .dbt-ordre{width:70px;min-height:38px;padding:0 8px;border:1.5px solid var(--c-line);border-radius:9px;background:#fff;font:inherit;font-size:13.5px}
+  .dbt-clair .dbt-retirer{min-height:38px;padding:0 12px;border-radius:9px;border:1.5px solid #F0C7BF;background:#fff;color:var(--c-err);font-size:12.5px;font-weight:700}
+  .dbt-clair .dbt-role{padding:3px 10px;border-radius:99px;background:var(--c-gold-soft);color:var(--c-gold-txt);font-size:12px;font-weight:700}
+  /* ← ajout : clôture en 3 étapes */
+  .dbt-clair .dbt-etat{padding:3px 10px;border-radius:99px;background:var(--c-ok-soft,#E5F3EB);color:var(--c-ok,#1E7A52);font-size:12px;font-weight:700}
+  .dbt-clair .dbt-etat.clos{background:#F3EEE3;color:#6F644B}
+  .dbt-clair .dbt-etape{padding:18px 0;border-bottom:1px solid var(--c-line2)}
+  .dbt-clair .dbt-etape:first-of-type{padding-top:4px}
+  .dbt-clair .dbt-etape-tete{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:start;margin-bottom:14px}
+  .dbt-clair .dbt-etape-tete h3{font-size:15px;font-weight:700;color:var(--c-ink)}
+  .dbt-clair .dbt-etape-tete p{margin-top:2px;font-size:13px;color:var(--c-muted)}
+  .dbt-clair .dbt-n{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c-navy);color:#fff;font-size:13px;font-weight:700}
+  @media (max-width:640px){.dbt-clair .dbt-etape-tete{grid-template-columns:30px 1fr}.dbt-clair .dbt-etape-tete .dbt-proposer{grid-column:1/-1}}
+  .dbt-clair .dbt-qui{display:flex;align-items:center;gap:10px;min-width:0}
+  .dbt-clair .dbt-av{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%;overflow:hidden;background:var(--c-navy-soft);color:var(--c-navy);font-size:12.5px;font-weight:700}
+  .dbt-clair .dbt-av img{width:100%;height:100%;object-fit:cover}
+  .dbt-clair .dbt-lbl{display:block;margin:12px 0 6px;font-size:13px;font-weight:600;color:var(--c-ink)}
+  .dbt-clair .dbt-lbl small{font-weight:500;color:var(--c-muted);margin-left:6px}
+  .dbt-clair .dbt-champ{width:100%;padding:12px 14px;border:1.5px solid var(--c-line);border-radius:10px;background:var(--c-paper);font:inherit;font-size:14.5px;line-height:1.6;color:var(--c-ink);resize:vertical}
+  .dbt-clair .dbt-champ:focus{outline:none;border-color:var(--c-navy);background:#fff;box-shadow:0 0 0 3px rgba(13,43,92,.1)}
+  .dbt-clair .dbt-depot{position:relative;display:flex;align-items:center;gap:14px;padding:16px;border:1.5px dashed var(--c-line);border-radius:12px;background:var(--c-paper);cursor:pointer;transition:border-color .2s,background .2s}
+  .dbt-clair .dbt-depot:hover,.dbt-clair .dbt-depot.survol{border-color:var(--c-navy);background:var(--c-navy-soft)}
+  .dbt-clair .dbt-depot.plein{border-style:solid;border-color:var(--c-ok,#1E7A52);background:#F3FAF6}
+  .dbt-clair .dbt-depot input{position:absolute;width:1px;height:1px;opacity:0}
+  .dbt-clair .dbt-depot:focus-within{outline:2px solid var(--c-gold);outline-offset:2px}
+  .dbt-clair .dbt-depot svg{width:28px;height:28px;color:var(--c-navy);flex:none}
+  .dbt-clair .dbt-depot b{display:block;font-size:14px;color:var(--c-navy);word-break:break-all}
+  .dbt-clair .dbt-depot small{display:block;font-size:12.5px;color:var(--c-muted)}
+  .dbt-clair .dbt-doc{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px;font-size:13px;color:var(--c-muted)}
+  .dbt-clair .dbt-doc a{font-weight:700;color:var(--c-navy);text-decoration:underline}
+  .dbt-clair .dbt-raccourcis{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .dbt-clair .dbt-raccourcis button{min-height:32px;padding:0 12px;border-radius:99px;border:1.5px solid var(--c-line);background:#fff;color:var(--c-navy);font-size:12.5px;font-weight:700}
+  .dbt-clair .dbt-raccourcis button:hover{border-color:var(--c-navy)}
+  .dbt-clair .dbt-dest{list-style:none;display:grid;gap:6px;margin:0;padding:0;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  .dbt-clair .dbt-dest label{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--c-line);border-radius:10px;background:var(--c-paper);cursor:pointer;font-size:13.5px}
+  .dbt-clair .dbt-dest label:has(input:checked){border-color:var(--c-navy);background:var(--c-navy-soft)}
+  .dbt-clair .dbt-dest label:has(input:disabled){opacity:.55;cursor:not-allowed}
+  .dbt-clair .dbt-dest input{width:17px;height:17px;accent-color:var(--c-navy);flex:none}
+  .dbt-clair .dbt-dest .dbt-nom{flex:1;min-width:0}
+  .dbt-clair .dbt-dest .dbt-nom small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dbt-clair .dbt-recu,.dbt-clair .dbt-echec{flex:none;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:700;background:var(--c-ok-soft,#E5F3EB);color:var(--c-ok,#1E7A52)}
+  .dbt-clair .dbt-echec{background:var(--c-err-soft);color:var(--c-err)}
+  .dbt-clair .dbt-option{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:13.5px;color:var(--c-ink);cursor:pointer}
+  .dbt-clair .dbt-option input{width:17px;height:17px;margin-top:2px;accent-color:var(--c-navy);flex:none}
+  .dbt-clair .dbt-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding-top:18px}
+  .dbt-clair .dbt-secondaire{min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--c-line);background:#fff;color:var(--c-navy);font-size:13.5px;font-weight:700}
+  .dbt-clair .dbt-secondaire:hover{border-color:var(--c-navy)}
+  .dbt-clair .dbt-vide{padding:6px 0;font-size:13px;color:var(--c-muted)}
+  .dbt-clair .dbt-historique{margin-top:16px;font-size:13px;color:var(--c-muted)}
+  .dbt-clair .dbt-historique summary{cursor:pointer;font-weight:700;color:var(--c-navy)}
+  .dbt-clair .dbt-historique ul{list-style:none;display:grid;gap:4px;margin-top:8px;padding:0}
+  .dbt-clair .dbt-historique span{font-variant-numeric:tabular-nums;margin-right:6px}
+  .dbt-clair .dbt-historique .ok{color:var(--c-ok,#1E7A52)}.dbt-clair .dbt-historique .ko{color:var(--c-err)}
+  @media (prefers-reduced-motion:reduce){.dbt-clair *{transition:none!important}}
+</style>
 
 <main class="mx-auto max-w-[1320px] px-6 pb-16 pt-5">
 
@@ -78,172 +237,651 @@ tailwind.config = {
 
   <div class="flex flex-wrap items-start gap-6">
 
-    <div class="flex min-w-0 flex-[999_1_560px] flex-col gap-[18px]">
+<div class="flex min-w-0 flex-[999_1_560px] flex-col gap-4 text-slate-100 dbt-clair">{% comment %} ← ajout : dbt-clair (fond clair) {% endcomment %}
 
-      <form id="form-debat" method="post" enctype="multipart/form-data" novalidate class="flex flex-col gap-[18px]"
-            action="{% if debat %}{% url 'debat-modifier' debat.pk %}{% else %}{% url 'debat-nouveau' %}{% endif %}">
-        {% csrf_token %}
+  <form id="form-debat" method="post" enctype="multipart/form-data" novalidate class="flex flex-col gap-4"
+        action="{% if debat %}{% url 'debat-modifier' debat.pk %}{% else %}{% url 'debat-nouveau' %}{% endif %}">
+    {% csrf_token %}
 
-        {% if erreurs.general %}
-        <div role="alert" class="rounded-[10px] border border-[#F0D2CC] bg-rouge-soft px-4 py-3.5 font-semibold text-[#7A2214]">{{ erreurs.general }}</div>
-        {% endif %}
+    {% if erreurs.general %}
+    <div role="alert" class="rounded-lg border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-sm font-medium text-rose-300">
+      {{ erreurs.general }}
+    </div>
+    {% endif %}
 
-        <!-- 1. Identité -->
-        <section class="rounded-[14px] border border-ligne bg-white p-[22px]">
-          <h2 class="mb-4 font-serif text-[19px] font-bold text-navy">1. Identité du débat</h2>
-
-          <div class="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-4">
-            <div class="flex flex-col gap-1.5">
-              <label for="id_numero" class="text-[13px] font-bold">Numéro <span class="text-rouge">*</span></label>
-              <div class="flex overflow-hidden rounded-[10px] border-[1.5px] {% if erreurs.numero %}border-rouge{% else %}border-navy{% endif %}">
-                <span class="flex items-center bg-navy px-3 font-mono text-sm font-bold text-gold">N°</span>
-                <input id="id_numero" type="number" name="numero" min="1" step="1" value="{{ v.numero }}" required{% if erreurs.numero %} aria-invalid="true" aria-describedby="err-numero"{% endif %} class="min-h-12 w-full min-w-0 px-3 font-mono text-xl font-bold text-navy focus:outline-none">
-              </div>
-              {% if erreurs.numero %}<span id="err-numero" class="text-[12.5px] font-semibold text-rouge">{{ erreurs.numero }}</span>
-              {% else %}<small class="text-xs text-gris">Unique.{% if dernier_numero %} Dernier utilisé : N°{{ dernier_numero }}.{% endif %}</small>{% endif %}
-            </div>
-
-            <div class="flex flex-col gap-1.5">
-              <label for="id_statut" class="text-[13px] font-bold">Statut</label>
-              <select id="id_statut" name="statut" class="min-h-[51px] w-full rounded-[10px] border-[1.5px] border-ligne bg-white px-3 font-semibold focus:border-navy focus:outline-none">
-                {% for code, libelle in statuts %}
-                <option value="{{ code }}"{% if v.statut == code %} selected{% endif %}>{{ libelle }}</option>
-                {% endfor %}
-              </select>
-            </div>
-
-            <div class="flex flex-col gap-1.5">
-              <label for="id_rubrique" class="text-[13px] font-bold">Rubrique principale</label>
-              <select id="id_rubrique" name="rubrique" class="min-h-[51px] w-full rounded-[10px] border-[1.5px] border-ligne bg-white px-3 focus:border-navy focus:outline-none">
-                <option value="">Toutes rubriques</option>
-                {% for r in rubriques %}
-                <option value="{{ r.pk }}"{% if v.rubrique == r.pk %} selected{% endif %}>{{ r.nom|default:"(sans nom)" }}</option>
-                {% endfor %}
-              </select>
-            </div>
-
-            <div class="flex flex-col gap-1.5">
-              <label for="id_sous_rubrique" class="text-[13px] font-bold">Sous-rubrique</label>
-              <select id="id_sous_rubrique" name="sous_rubrique" class="min-h-[51px] w-full rounded-[10px] border-[1.5px] bg-white px-3 focus:border-navy focus:outline-none {% if erreurs.sous_rubrique %}border-rouge{% else %}border-ligne{% endif %}">
-                <option value="">Aucune sous-rubrique</option>
-                {% for s in sous_rubriques %}
-                <option value="{{ s.pk }}" data-rubrique="{{ s.rubrique_id|default:'' }}"{% if v.sous_rubrique == s.pk %} selected{% endif %}>{{ s.nom|default:"(sans nom)" }}{% if s.rubrique %} — {{ s.rubrique.nom }}{% endif %}</option>
-                {% endfor %}
-              </select>
-              {% if erreurs.sous_rubrique %}<span class="text-[12.5px] font-semibold text-rouge">{{ erreurs.sous_rubrique }}</span>
-              {% else %}<small class="text-xs text-gris">La liste suit la rubrique choisie.</small>{% endif %}
-            </div>
-          </div>
-
-          <div class="mt-4 flex flex-col gap-1.5">
-            <label for="id_theme" class="text-[13px] font-bold">Thème (question posée) <span class="text-rouge">*</span></label>
-            <input id="id_theme" type="text" name="theme" maxlength="255" value="{{ v.theme }}" required placeholder="Ex. : Quelle place pour les communautés dans la définition des indicateurs ?"{% if erreurs.theme %} aria-invalid="true" aria-describedby="err-theme"{% endif %} class="min-h-12 w-full rounded-[10px] border-[1.5px] px-3 text-[15px] focus:border-navy focus:outline-none {% if erreurs.theme %}border-rouge{% else %}border-ligne{% endif %}">
-            {% if erreurs.theme %}<span id="err-theme" class="text-[12.5px] font-semibold text-rouge">{{ erreurs.theme }}</span>{% endif %}
-          </div>
-
-          <div class="mt-4 flex flex-col gap-1.5">
-            <label for="id_description" class="text-[13px] font-bold">Texte d'introduction</label>
-            <textarea id="id_description" name="description" rows="6" placeholder="Présentez l'enjeu du débat, le contexte et les questions de relance…" class="w-full resize-y rounded-[10px] border-[1.5px] border-ligne p-3 leading-relaxed focus:border-navy focus:outline-none">{{ v.description }}</textarea>
-          </div>
-        </section>
-
-        <!-- 2. Calendrier et visuel -->
-        <section class="rounded-[14px] border border-ligne bg-white p-[22px]">
-          <h2 class="mb-4 font-serif text-[19px] font-bold text-navy">2. Calendrier et visuel</h2>
-          <div class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
-            <div class="flex flex-col gap-1.5">
-              <label for="id_date_ouverture" class="text-[13px] font-bold">Date d'ouverture</label>
-              <input id="id_date_ouverture" type="date" name="date_ouverture" value="{{ v.date_ouverture }}" class="min-h-12 w-full rounded-[10px] border-[1.5px] px-3 focus:border-navy focus:outline-none {% if erreurs.date_ouverture %}border-rouge{% else %}border-ligne{% endif %}">
-              {% if erreurs.date_ouverture %}<span class="text-[12.5px] font-semibold text-rouge">{{ erreurs.date_ouverture }}</span>{% endif %}
-            </div>
-            <div class="flex flex-col gap-1.5">
-              <label for="id_date_cloture" class="text-[13px] font-bold">Date de clôture</label>
-              <input id="id_date_cloture" type="date" name="date_cloture" value="{{ v.date_cloture }}" class="min-h-12 w-full rounded-[10px] border-[1.5px] px-3 focus:border-navy focus:outline-none {% if erreurs.date_cloture %}border-rouge{% else %}border-ligne{% endif %}">
-              {% if erreurs.date_cloture %}<span class="text-[12.5px] font-semibold text-rouge">{{ erreurs.date_cloture }}</span>{% endif %}
-            </div>
-            <div class="flex flex-col gap-1.5">
-              <label for="id_image" class="text-[13px] font-bold">Image</label>
-              <input id="id_image" type="file" name="image" accept="image/*" class="min-h-12 w-full rounded-[10px] border-[1.5px] border-dashed bg-[#FBFAF6] p-2.5 text-[13px] file:mr-3 file:rounded-lg file:border-0 file:bg-navy-soft file:px-3 file:py-1.5 file:font-bold file:text-navy {% if erreurs.image %}border-rouge{% else %}border-[#CFC8B8]{% endif %}">
-              {% if erreurs.image %}<span class="text-[12.5px] font-semibold text-rouge">{{ erreurs.image }}</span>{% else %}<small class="text-xs text-gris">JPG, PNG ou WebP · 10 Mo maximum.</small>{% endif %}
-              {% if debat.image %}
-              <div class="mt-2 flex items-center gap-2.5 text-[13px]">
-                <img src="{{ debat.image.url }}" alt="" class="h-12 w-[72px] rounded-md object-cover">
-                <label class="flex items-center gap-1.5"><input type="checkbox" name="supprimer_image" class="h-4 w-4 accent-rouge"> Retirer l'image</label>
-              </div>
-              {% endif %}
-            </div>
-          </div>
-        </section>
-
-        <!-- Barre d'enregistrement -->
-        <div class="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 rounded-[14px] border border-ligne bg-white px-5 py-3.5 shadow-[0_-6px_18px_rgba(20,40,75,.06)]">
-          <label class="flex flex-[1_1_240px] items-center gap-2.5 font-semibold">
-            <input type="checkbox" name="is_public"{% if v.is_public %} checked{% endif %} class="h-5 w-5 accent-ok"> Publier le débat sur le site
-          </label>
-          <a href="{{ u_gestion }}" class="inline-flex min-h-[46px] items-center rounded-[10px] border-[1.5px] border-ligne bg-white px-[18px] font-semibold hover:bg-paper">Annuler</a>
-          <button type="submit" class="min-h-[46px] rounded-[10px] bg-navy px-[22px] font-bold text-white hover:bg-navy-ink">{% if debat %}Enregistrer{% else %}Créer le débat{% endif %}</button>
-        </div>
-      </form>
-
-      <!-- 3. Contributions (formulaires séparés : un <form> ne peut pas en contenir un autre) -->
-      <section id="contributions" aria-labelledby="t-contrib" class="rounded-[14px] border border-ligne bg-white p-[22px]">
-        <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2.5">
-          <h2 id="t-contrib" class="font-serif text-[19px] font-bold text-navy">3. Contributions rattachées</h2>
-          {% if debat %}<span class="font-mono text-[11px] text-gris">{{ contributions|length }} actualité{{ contributions|length|pluralize }}</span>{% endif %}
-        </div>
-
+    <!-- 1. Identité du débat -->
+    <section class="rounded-xl border border-slate-700/60 bg-slate-900/85 p-5 shadow-sm">
+      <div class="mb-4 flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <h2 class="text-base font-semibold tracking-tight text-white">1. Identité du débat</h2>
         {% if debat %}
-        <form method="post" action="{% url 'debat-rattacher' debat.pk %}" class="mb-3.5 flex flex-wrap gap-2">
-          {% csrf_token %}
-          <label for="id_actualite" class="sr-only">Actualité à rattacher</label>
-          <select id="id_actualite" name="actualite" required class="min-h-11 min-w-0 flex-[1_1_260px] rounded-[10px] border-[1.5px] border-ligne bg-white px-3 focus:border-navy focus:outline-none">
-            <option value="">Choisir une actualité à rattacher…</option>
-            {% for a in disponibles %}
-            <option value="{{ a.pk }}">{{ a.intitule|default:"Sans titre"|truncatechars:80 }}{% if a.rubrique %} — {{ a.rubrique.nom }}{% endif %}{% if a.debat %} (déjà au débat N°{{ a.debat.numero }}){% endif %}</option>
+        <span class="rounded bg-slate-800 px-2 py-0.5 font-mono text-xs text-teal-400">#{{ debat.pk }}</span>
+        {% endif %}
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="id_numero" class="text-xs font-medium text-slate-300">
+            Numéro <span class="text-rose-400">*</span>
+          </label>
+          <div class="flex overflow-hidden rounded-lg border bg-slate-950/80 {% if erreurs.numero %}border-rose-500{% else %}border-slate-700/80 focus-within:border-teal-500{% endif %}">
+            <span class="flex items-center border-r border-slate-800 bg-slate-900 px-2.5 font-mono text-xs font-semibold text-teal-400">N°</span>
+            <input id="id_numero" type="number" name="numero" min="1" step="1" value="{{ v.numero }}" required
+                   {% if erreurs.numero %}aria-invalid="true" aria-describedby="err-numero"{% endif %}
+                   class="h-10 w-full min-w-0 bg-transparent px-3 font-mono text-sm font-semibold text-white placeholder-slate-500 focus:outline-none">
+          </div>
+          {% if erreurs.numero %}
+          <span id="err-numero" class="text-xs font-medium text-rose-400">{{ erreurs.numero }}</span>
+          {% elif dernier_numero %}
+          <small class="text-[11px] text-slate-400">Dernier utilisé : N°{{ dernier_numero }}</small>
+          {% endif %}
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="id_statut" class="text-xs font-medium text-slate-300">Statut</label>
+          <select id="id_statut" name="statut"
+                  class="h-10 w-full rounded-lg border border-slate-700/80 bg-slate-950/80 px-3 text-sm text-white focus:border-teal-500 focus:outline-none">
+            {% for code, libelle in statuts %}
+            <option value="{{ code }}"{% if v.statut == code %} selected{% endif %}>{{ libelle }}</option>
             {% endfor %}
           </select>
-          <button type="submit" class="min-h-11 rounded-[10px] bg-navy-soft px-4 font-bold text-navy hover:bg-[#DCE5F2]">Rattacher</button>
-        </form>
+        </div>
 
-        <ul class="flex flex-col gap-2">
-          {% for a in contributions %}
-          <li class="flex flex-wrap items-center gap-2.5 rounded-[10px] border border-ligne px-3.5 py-3">
-            {% if a.rubrique %}<span class="bg-gold px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[.1em] text-navy-ink">{{ a.rubrique.nom }}</span>{% else %}<span class="bg-[#EEF0F3] px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[.1em] text-gris">Sans rubrique</span>{% endif %}
-            <a href="{% if u_actu %}{{ u_actu }}?modifier={{ a.pk }}#formulaire{% else %}#{% endif %}" class="min-w-0 flex-[1_1_220px] font-semibold text-encre hover:underline">{{ a.intitule|default:"Sans titre" }}</a>
-            <small class="text-xs text-gris">{{ a.date|date:"j M Y" }}{% if not a.is_public %} · non publiée{% endif %}</small>
-            <form method="post" action="{% url 'debat-retirer' debat.pk a.pk %}">
-              {% csrf_token %}
-              <button type="submit" aria-label="Retirer « {{ a.intitule }} » du débat" title="Retirer du débat" class="grid h-10 w-10 place-items-center rounded-[9px] border border-[#F0D2CC] bg-white text-rouge hover:bg-rouge-soft">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-              </button>
-            </form>
-          </li>
-          {% empty %}
-          <li class="py-1 text-[12.5px] text-gris">Aucune contribution pour l'instant : choisissez une actualité ci-dessus.</li>
-          {% endfor %}
-        </ul>
-        {% else %}
-        <p class="text-[12.5px] text-gris">Enregistrez d'abord le débat : vous pourrez ensuite lui rattacher des actualités.</p>
+        <div class="flex flex-col gap-1.5">
+          <label for="id_rubrique" class="text-xs font-medium text-slate-300">Rubrique principale</label>
+          <select id="id_rubrique" name="rubrique"
+                  class="h-10 w-full rounded-lg border border-slate-700/80 bg-slate-950/80 px-3 text-sm text-white focus:border-teal-500 focus:outline-none">
+            <option value="">Toutes rubriques</option>
+            {% for r in rubriques %}
+            <option value="{{ r.pk }}"{% if v.rubrique == r.pk %} selected{% endif %}>{{ r.nom|default:"(sans nom)" }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="id_sous_rubrique" class="text-xs font-medium text-slate-300">Sous-rubrique</label>
+          <select id="id_sous_rubrique" name="sous_rubrique"
+                  class="h-10 w-full rounded-lg border bg-slate-950/80 px-3 text-sm text-white focus:border-teal-500 focus:outline-none {% if erreurs.sous_rubrique %}border-rose-500{% else %}border-slate-700/80{% endif %}">
+            <option value="">Aucune sous-rubrique</option>
+            {% for s in sous_rubriques %}
+            <option value="{{ s.pk }}" data-rubrique="{{ s.rubrique_id|default:'' }}"{% if v.sous_rubrique == s.pk %} selected{% endif %}>
+              {{ s.nom|default:"(sans nom)" }}{% if s.rubrique %} — {{ s.rubrique.nom }}{% endif %}
+            </option>
+            {% endfor %}
+          </select>
+          {% if erreurs.sous_rubrique %}
+          <span class="text-xs font-medium text-rose-400">{{ erreurs.sous_rubrique }}</span>
+          {% else %}
+          <small class="text-[11px] text-slate-400">Filtrée selon la rubrique</small>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="mt-4 flex flex-col gap-1.5">
+        <label for="id_theme" class="text-xs font-medium text-slate-300">
+          Thème (question posée) <span class="text-rose-400">*</span>
+        </label>
+        <input id="id_theme" type="text" name="theme" maxlength="255" value="{{ v.theme }}" required
+               placeholder="Ex. : Quelle place pour les communautés dans la définition des indicateurs ?"
+               {% if erreurs.theme %}aria-invalid="true" aria-describedby="err-theme"{% endif %}
+               class="h-10 w-full rounded-lg border bg-slate-950/80 px-3 text-sm text-white placeholder-slate-500 focus:border-teal-500 focus:outline-none {% if erreurs.theme %}border-rose-500{% else %}border-slate-700/80{% endif %}">
+        {% if erreurs.theme %}
+        <span id="err-theme" class="text-xs font-medium text-rose-400">{{ erreurs.theme }}</span>
         {% endif %}
-      </section>
+      </div>
 
+      <div class="mt-4 flex flex-col gap-1.5">
+        <label for="id_description" class="text-xs font-medium text-slate-300">Texte d'introduction</label>
+        <textarea id="id_description" name="description" rows="5"
+                  placeholder="Présentez l'enjeu du débat, le contexte et les questions de relance…"
+                  class="w-full resize-y rounded-lg border border-slate-700/80 bg-slate-950/80 p-3 text-sm leading-relaxed text-white placeholder-slate-500 focus:border-teal-500 focus:outline-none">{{ v.description }}</textarea>
+      </div>
+    </section>
+
+    <!-- 2. Calendrier et visuel -->
+    <section class="rounded-xl border border-slate-700/60 bg-slate-900/85 p-5 shadow-sm">
+      <h2 class="mb-4 border-b border-slate-800 pb-2.5 text-base font-semibold tracking-tight text-white">
+        2. Calendrier et visuel
+      </h2>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div class="flex flex-col gap-1.5">
+          <label for="id_date_ouverture" class="text-xs font-medium text-slate-300">Date d'ouverture</label>
+          <input id="id_date_ouverture" type="date" name="date_ouverture" value="{{ v.date_ouverture }}"
+                 class="h-10 w-full rounded-lg border bg-slate-950/80 px-3 text-sm text-white focus:border-teal-500 focus:outline-none {% if erreurs.date_ouverture %}border-rose-500{% else %}border-slate-700/80{% endif %}">
+          {% if erreurs.date_ouverture %}
+          <span class="text-xs font-medium text-rose-400">{{ erreurs.date_ouverture }}</span>
+          {% endif %}
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="id_date_cloture" class="text-xs font-medium text-slate-300">Date de clôture</label>
+          <input id="id_date_cloture" type="date" name="date_cloture" value="{{ v.date_cloture }}"
+                 class="h-10 w-full rounded-lg border bg-slate-950/80 px-3 text-sm text-white focus:border-teal-500 focus:outline-none {% if erreurs.date_cloture %}border-rose-500{% else %}border-slate-700/80{% endif %}">
+          {% if erreurs.date_cloture %}
+          <span class="text-xs font-medium text-rose-400">{{ erreurs.date_cloture }}</span>
+          {% endif %}
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="id_image" class="text-xs font-medium text-slate-300">Image d'illustration</label>
+          <input id="id_image" type="file" name="image" accept="image/*"
+                 class="w-full rounded-lg border border-dashed bg-slate-950/70 p-2 text-xs text-slate-400 file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-teal-500/20 file:px-2.5 file:py-1 file:font-semibold file:text-teal-300 hover:file:bg-teal-500/30 {% if erreurs.image %}border-rose-500{% else %}border-slate-700{% endif %}">
+          {% if erreurs.image %}
+          <span class="text-xs font-medium text-rose-400">{{ erreurs.image }}</span>
+          {% else %}
+          <small class="text-[11px] text-slate-400">JPG, PNG ou WebP · 10 Mo max.</small>
+          {% endif %}
+
+          {% if debat.photo %}{% comment %} ← corrigé : le champ du modèle s'appelle « photo » {% endcomment %}
+          <div class="mt-1.5 flex items-center gap-2.5 rounded-lg border border-slate-800 bg-slate-950/60 p-2 text-xs">
+            <img src="{{ debat.photo.url }}" alt="" class="h-10 w-16 rounded object-cover">
+            <label class="flex cursor-pointer items-center gap-1.5 text-slate-300">
+              <input type="checkbox" name="supprimer_image" class="h-3.5 w-3.5 rounded accent-rose-500">
+              Retirer l'image
+            </label>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    {% comment %} ← corrigé : la synthèse se rédige maintenant dans la section 6 « Clôture », avec les co-signataires et l'envoi {% endcomment %}
+    {% if debat %}
+    <section class="rounded-xl border border-slate-700/60 bg-slate-900/85 p-5 shadow-sm">
+      <h2 class="mb-2 text-base font-semibold tracking-tight text-white">4. Synthèse et recommandations</h2>
+      <p class="text-sm text-slate-400">{% if debat.synthese or debat.synthese_document %}Synthèse enregistrée.{% else %}Pas encore de synthèse.{% endif %}
+        <a href="#cloture" class="font-semibold underline">Rédiger, joindre un document et l'envoyer aux participants</a></p>
+    </section>
+    {% endif %}
+
+    <!-- Barre d'action sticky -->
+    <div class="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-700/80 bg-slate-900/95 px-4 py-3 shadow-lg backdrop-blur">
+      <label class="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-slate-200">
+        <input type="checkbox" name="is_public"{% if v.is_public %} checked{% endif %}
+               class="h-4 w-4 rounded accent-teal-500">
+        Publier le débat sur le site
+      </label>
+
+      <div class="flex items-center gap-2.5">
+        <a href="{{ u_gestion }}"
+           class="inline-flex h-10 items-center rounded-lg border border-slate-700 bg-slate-800/80 px-4 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white">
+          Annuler
+        </a>
+        <button type="submit"
+                class="inline-flex h-10 cursor-pointer items-center rounded-lg bg-teal-600 px-5 text-xs font-semibold text-white transition hover:bg-teal-500">
+          {% if debat %}Enregistrer{% else %}Créer le débat{% endif %}
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <!-- 3. Contributions rattachées -->
+  <section id="contributions" aria-labelledby="t-contrib" class="rounded-xl border border-slate-700/60 bg-slate-900/85 p-5 shadow-sm">
+    <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+      <h2 id="t-contrib" class="text-base font-semibold tracking-tight text-white">3. Contributions rattachées</h2>
       {% if debat %}
-      <section class="rounded-[14px] border border-[#F0D2CC] bg-white p-[22px]">
-        <h2 class="mb-2 font-serif text-[19px] font-bold text-navy">Supprimer le débat</h2>
-        <p class="mb-3 text-[13px] text-gris">Les {{ contributions|length }} actualité{{ contributions|length|pluralize }} rattachée{{ contributions|length|pluralize }} restent dans les actualités, sans débat.</p>
-        <form method="post" action="{% url 'debat-supprimer' debat.pk %}" onsubmit="return confirm('Supprimer définitivement le débat N°{{ debat.numero }} ?')">
-          {% csrf_token %}
-          <button type="submit" class="min-h-[46px] rounded-[10px] border-[1.5px] border-[#F0D2CC] bg-white px-[18px] font-bold text-rouge hover:bg-rouge-soft">Supprimer le débat N°{{ debat.numero }}</button>
-        </form>
-      </section>
+      <span class="rounded-full bg-slate-800 px-2.5 py-0.5 font-mono text-xs text-slate-300">
+        {{ contributions|length }} actualité{{ contributions|length|pluralize }}
+      </span>
       {% endif %}
     </div>
 
+    {% if debat %}
+    <form method="post" action="{% url 'debat-rattacher' debat.pk %}" class="mb-4 flex flex-wrap gap-2">
+      {% csrf_token %}
+      <label for="id_actualite" class="sr-only">Actualité à rattacher</label>
+      <select id="id_actualite" name="actualite" required
+              class="h-10 min-w-0 flex-[1_1_260px] rounded-lg border border-slate-700/80 bg-slate-950/80 px-3 text-sm text-white focus:border-teal-500 focus:outline-none">
+        <option value="">Choisir une actualité à rattacher…</option>
+        {% for a in disponibles %}
+        <option value="{{ a.pk }}">
+          {{ a.intitule|default:"Sans titre"|truncatechars:80 }}{% if a.rubrique %} — {{ a.rubrique.nom }}{% endif %}{% if a.debat %} (déjà au débat N°{{ a.debat.numero }}){% endif %}
+        </option>
+        {% endfor %}
+      </select>
+      <button type="submit"
+              class="h-10 cursor-pointer rounded-lg bg-purple-900/50 px-4 text-xs font-semibold text-purple-200 transition hover:bg-purple-800/60">
+        Rattacher
+      </button>
+    </form>
+
+    <ul class="flex flex-col gap-2">
+      {% for a in contributions %}
+      <li class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/65 px-3.5 py-2.5">
+        <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
+          {% if a.rubrique %}
+          <span class="rounded bg-teal-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-teal-300">
+            {{ a.rubrique.nom }}
+          </span>
+          {% else %}
+          <span class="rounded bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-slate-400">
+            Sans rubrique
+          </span>
+          {% endif %}
+
+          <a href="{% if u_actu %}{{ u_actu }}?modifier={{ a.pk }}#formulaire{% else %}#{% endif %}"
+             class="truncate text-sm font-medium text-white hover:text-teal-300 hover:underline">
+            {{ a.intitule|default:"Sans titre" }}
+          </a>
+
+          <small class="text-xs text-slate-400">
+            {{ a.date|date:"j M Y" }}{% if not a.is_public %} · brouillon{% endif %}
+          </small>
+        </div>
+
+        <form method="post" action="{% url 'debat-retirer' debat.pk a.pk %}">
+          {% csrf_token %}
+          <button type="submit" aria-label="Retirer « {{ a.intitule }} » du débat" title="Retirer du débat"
+                  class="grid h-8 w-8 cursor-pointer place-items-center rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 transition hover:bg-rose-500/20">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18"/>
+            </svg>
+          </button>
+        </form>
+      </li>
+      {% empty %}
+      <li class="py-2 text-xs text-slate-400">
+        Aucune contribution rattachée pour l'instant : sélectionnez une actualité ci-dessus.
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-xs text-slate-400">
+      Enregistrez d'abord le débat pour pouvoir lui rattacher des actualités.
+    </p>
+    {% endif %}
+  </section>
+
+  {% comment %} ← ajout : modération des interventions {% endcomment %}
+  {% if debat %}
+  <section id="moderation" class="rounded-xl border border-slate-700/60 bg-slate-900/85 p-5 shadow-sm">
+    <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+      <h2 class="text-base font-semibold tracking-tight text-white">5. Interventions et modération</h2>
+      <a href="{{ u_public }}#discussion" target="_blank" rel="noopener" class="text-xs font-semibold text-slate-300 underline">Voir la page publique ↗</a>
+    </div>
+    <ul class="flex flex-col gap-2">
+      {% for i in interventions %}
+      <li class="dbt-inter{% if i.statut == 'masquee' %} dbt-masquee{% endif %}">
+        <div class="dbt-inter-haut">
+          <b>{{ i.nom_auteur }}</b>
+          <span class="dbt-pos">{{ i.get_position_display }}</span>
+          {% if i.parent_id %}<span class="dbt-pos">réponse</span>{% endif %}
+          {% if i.signalements %}<span class="dbt-signal">{{ i.signalements }} signalement{{ i.signalements|pluralize }}</span>{% endif %}
+          <small>{{ i.created_at|date:"j M Y, H:i" }}</small>
+        </div>
+        <p>{{ i.contenu|truncatewords:40 }}</p>
+        {% if i.statut == 'masquee' %}<p class="dbt-motif">Masquée : {{ i.motif_masquage|default:"—" }}</p>{% endif %}
+        <form method="post" action="{% url 'moderer-intervention' i.pk %}" class="dbt-moderer">
+          {% csrf_token %}
+          {% if i.statut == 'publiee' %}
+          <input type="hidden" name="decision" value="masquer">
+          <label class="sr-only" for="motif-{{ i.pk }}">Motif</label>
+          <input id="motif-{{ i.pk }}" type="text" name="motif" maxlength="255" placeholder="Motif (facultatif)">
+          <button type="submit">Masquer</button>
+          {% else %}
+          <input type="hidden" name="decision" value="publier">
+          <button type="submit" class="dbt-ok">Republier</button>
+          {% endif %}
+        </form>
+      </li>
+      {% empty %}
+      <li class="py-2 text-xs text-slate-400">Aucune intervention pour l'instant.</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% comment %}
+    ← ajout : contributeurs du débat (table de liaison Débat ↔ Personnel, plusieurs à plusieurs).
+    Les membres qui interviennent y entrent tout seuls ; le super administrateur peut en associer d'autres
+    (expert invité, modérateur, rapporteur), changer leur rôle et leur ordre d'affichage, ou les retirer.
+  {% endcomment %}
+  {% if debat %}
+  <section id="contributeurs" class="rounded-xl border border-slate-700/60 bg-slate-900/85 p-5 shadow-sm dbt-contrib">
+    <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+      <h2 class="text-base font-semibold tracking-tight text-white">Contributeurs du débat <span class="dbt-compte">{{ contributeurs_lies|length }}</span></h2>
+      {% if not est_superadmin %}<span class="dbt-aide" style="margin:0">Seul le super administrateur peut modifier cette liste.</span>{% endif %}
+    </div>
+
+    {% if est_superadmin %}
+    <form method="post" action="{% url 'debat-contributeurs' debat.pk %}" class="dbt-ajout" id="formAjoutContrib">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="ajouter">
+      <label for="dbtRecherche" class="dbt-lbl" style="margin-top:0">Associer des membres</label>
+      <div class="dbt-recherche">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="dbtRecherche" autocomplete="off" placeholder="Nom, prénom, e-mail ou code du membre…" aria-describedby="dbtRechercheAide"
+               data-url="{% url 'personnel-recherche' %}" data-debat="{{ debat.pk }}">
+      </div>
+      <small id="dbtRechercheAide" class="dbt-aide">2 lettres au moins. Cliquez sur un membre pour l'ajouter à la sélection.</small>
+      <ul class="dbt-resultats" id="dbtResultats" role="listbox" aria-label="Membres trouvés" hidden></ul>
+      <div class="dbt-selection" id="dbtSelection" hidden>
+        <div class="dbt-puces" id="dbtPuces"></div>
+        <div class="dbt-ajout-bas">
+          <label>Rôle
+            <select name="role" class="dbt-select">
+              {% for code, libelle in roles_contributeur %}<option value="{{ code }}"{% if code == 'expert' %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+            </select>
+          </label>
+          <button type="submit" class="dbt-enregistrer">Associer au débat</button>
+        </div>
+      </div>
+    </form>
+    {% endif %}
+
+    {% if contributeurs_lies %}
+    <form method="post" action="{% url 'debat-contributeurs' debat.pk %}" id="formRolesContrib">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="modifier">
+      <ul class="dbt-liens">
+        {% for c in contributeurs_lies %}
+        <li>
+          <span class="dbt-av">{% if c.photo %}<img src="{{ c.photo }}" alt="" width="36" height="36" loading="lazy">{% else %}{{ c.initiales }}{% endif %}</span>
+          <span class="dbt-nom"><b>{{ c.nom }}</b><small>{{ c.pays|default:"Pays non renseigné" }}{% if c.a_ecrit %} · a écrit dans le débat{% else %} · associé{% if c.lien.ajoute_par %} par {{ c.lien.ajoute_par.get_username }}{% endif %}{% endif %}</small></span>
+          {% if est_superadmin %}
+          <select name="role_{{ c.lien.personnel_id }}" class="dbt-select" aria-label="Rôle de {{ c.nom }}">
+            {% for code, libelle in roles_contributeur %}<option value="{{ code }}"{% if code == c.lien.role %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+          </select>
+          <input type="number" name="ordre_{{ c.lien.personnel_id }}" value="{{ c.lien.ordre }}" min="0" max="999" class="dbt-ordre" aria-label="Ordre d'affichage de {{ c.nom }}" title="Ordre d'affichage (plus petit = en premier)">
+          <button type="submit" form="retirer-{{ c.lien.personnel_id }}" class="dbt-retirer" aria-label="Retirer {{ c.nom }}">Retirer</button>
+          {% else %}
+          <span class="dbt-role">{{ c.lien.get_role_display }}</span>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% if est_superadmin %}<div class="dbt-actions"><button type="submit" class="dbt-secondaire">Enregistrer rôles et ordre</button></div>{% endif %}
+    </form>
+    {% if est_superadmin %}
+    {% for c in contributeurs_lies %}
+    <form method="post" action="{% url 'debat-contributeurs' debat.pk %}" id="retirer-{{ c.lien.personnel_id }}" hidden
+          onsubmit="return confirm('Retirer {{ c.nom|escapejs }} de ce débat ? Sa co-signature éventuelle sera aussi retirée.')">
+      {% csrf_token %}<input type="hidden" name="action" value="retirer"><input type="hidden" name="personnel" value="{{ c.lien.personnel_id }}">
+    </form>
+    {% endfor %}
+    {% endif %}
+    {% else %}
+    <p class="dbt-vide">Aucun membre associé pour le moment. Ceux qui interviendront s'ajouteront automatiquement.</p>
+    {% endif %}
+  </section>
+  {% if est_superadmin %}
+  <script>
+    (function () {
+      var champ = document.getElementById('dbtRecherche'); if (!champ) return;
+      var liste = document.getElementById('dbtResultats'), puces = document.getElementById('dbtPuces'),
+          selection = document.getElementById('dbtSelection'), choisis = {}, minuteur = null, ctrl = null;
+      function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
+      function portrait(m) { return m.photo ? '<img src="' + esc(m.photo) + '" alt="" width="32" height="32">' : esc(m.initiales); }
+      function majSelection() {
+        var ids = Object.keys(choisis);
+        selection.hidden = !ids.length;
+        puces.innerHTML = ids.map(function (id) {
+          var m = choisis[id];
+          return '<span class="dbt-puce"><span class="dbt-av">' + portrait(m) + '</span>' + esc(m.nom) +
+                 '<input type="hidden" name="personnel" value="' + esc(id) + '">' +
+                 '<button type="button" data-enlever="' + esc(id) + '" aria-label="Enlever ' + esc(m.nom) + '">×</button></span>';
+        }).join('');
+      }
+      puces.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-enlever]'); if (!b) return;
+        delete choisis[b.getAttribute('data-enlever')]; majSelection(); chercher();
+      });
+      function afficher(res) {
+        res = res.filter(function (m) { return !choisis[m.id]; });
+        liste.hidden = false;
+        liste.innerHTML = res.length ? res.map(function (m, i) {
+          return '<li role="option" tabindex="-1" data-i="' + i + '"><span class="dbt-av">' + portrait(m) + '</span><span class="dbt-nom"><b>' + esc(m.nom) +
+                 '</b><small>' + esc([m.pays, m.detail].filter(Boolean).join(' · ')) + '</small></span><span class="dbt-plus">+ Ajouter</span></li>';
+        }).join('') : '<li class="dbt-rien">Aucun membre trouvé (ou déjà associé).</li>';
+        [].forEach.call(liste.querySelectorAll('[data-i]'), function (li) {
+          li.addEventListener('click', function () { var m = res[+li.getAttribute('data-i')]; choisis[m.id] = m; majSelection(); li.remove(); champ.focus(); });
+          li.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); li.click(); } });
+        });
+      }
+      function chercher() {
+        var q = champ.value.trim();
+        if (q.length < 2) { liste.hidden = true; liste.innerHTML = ''; return; }
+        if (ctrl) ctrl.abort();
+        ctrl = window.AbortController ? new AbortController() : null;
+        fetch(champ.dataset.url + '?q=' + encodeURIComponent(q) + '&debat=' + encodeURIComponent(champ.dataset.debat),
+              { credentials: 'same-origin', headers: { 'Accept': 'application/json' }, signal: ctrl ? ctrl.signal : undefined })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { afficher(j.resultats || []); })
+          .catch(function (e) { if (e.name !== 'AbortError') { liste.hidden = false; liste.innerHTML = '<li class="dbt-rien">Recherche impossible pour le moment.</li>'; } });
+      }
+      champ.addEventListener('input', function () { clearTimeout(minuteur); minuteur = setTimeout(chercher, 220); });
+      champ.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown') { var p = liste.querySelector('[data-i]'); if (p) { e.preventDefault(); p.focus(); } }
+        if (e.key === 'Enter') e.preventDefault();                    // Entrée ne soumet pas une sélection vide
+      });
+      liste.addEventListener('keydown', function (e) {
+        var a = document.activeElement;
+        if (e.key === 'ArrowDown' && a.nextElementSibling) { e.preventDefault(); a.nextElementSibling.focus(); }
+        if (e.key === 'ArrowUp') { e.preventDefault(); (a.previousElementSibling || champ).focus(); }
+      });
+    })();
+  </script>
+  {% endif %}
+  {% endif %}
+
+  {% comment %}
+    ← ajout : clôture du débat en 3 étapes, dans un seul formulaire.
+    1. co-signataires (parmi les membres qui ont intervenu) · 2. synthèse rédigée et/ou document · 3. envoi par e-mail.
+    L'ancien point d'entrée « debat-cosignataires » reste disponible côté serveur.
+  {% endcomment %}
+  {% if debat %}
+  <section id="cloture" class="rounded-xl border border-slate-700/60 bg-slate-900/85 p-5 shadow-sm dbt-cloture">
+    <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+      <h2 class="text-base font-semibold tracking-tight text-white">6. Clôture : synthèse, co-signataires et envoi</h2>
+      <span class="dbt-etat {% if debat.statut == 'clos' %}clos{% endif %}">{% if debat.statut == 'clos' %}Débat clos{% else %}Débat ouvert{% endif %}</span>
+    </div>
+
+    <form method="post" action="{% url 'debat-cloturer' debat.pk %}" enctype="multipart/form-data" id="formCloture">
+      {% csrf_token %}
+
+      {# Étape 1 #}
+      <div id="cosignataires" class="dbt-etape">
+        <div class="dbt-etape-tete">
+          <span class="dbt-n">1</span>
+          <div><h3>Co-signataires de la synthèse</h3><p>Leur nom et leur portrait figurent sous la synthèse, sur la page du débat et sur l'accueil.</p></div>
+          {% if participants %}<button type="button" class="dbt-proposer" id="dbtProposer">Cocher les membres à {{ seuil_cosignature }} % ou plus</button>{% endif %}
+        </div>
+        {% if participants %}
+        <ul class="dbt-participants">
+          {% for p in participants %}
+          <li class="{% if p.propose %}dbt-propose{% endif %}">
+            <label>
+              <input type="checkbox" name="cosignataires" value="{{ p.personnel.pk }}" data-propose="{{ p.propose|yesno:'1,0' }}"{% if p.cosigne %} checked{% endif %}>
+              <span class="dbt-qui">
+                <span class="dbt-av">{% if p.photo %}<img src="{{ p.photo }}" alt="" width="36" height="36" loading="lazy">{% else %}{{ p.initiales }}{% endif %}</span>
+                <span class="dbt-nom"><b>{{ p.nom }}</b><small>{{ p.pays|default:"Pays non renseigné" }} · {{ p.n }} message{{ p.n|pluralize }}</small></span>
+              </span>
+              <span class="dbt-part"><i style="width:{{ p.part }}%"></i></span>
+              <span class="dbt-pct">{{ p.part }} %</span>
+            </label>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="dbt-vide">Aucun membre n'a encore intervenu dans ce débat.</p>
+        {% endif %}
+      </div>
+
+      {# Étape 2 #}
+      <div class="dbt-etape">
+        <div class="dbt-etape-tete">
+          <span class="dbt-n">2</span>
+          <div><h3>La synthèse</h3><p>Rédigez-la ici, téléversez un document, ou les deux. Elle est publiée sur la page du débat.</p></div>
+        </div>
+        <label for="id_synthese" class="dbt-lbl">Synthèse du débat</label>
+        <textarea id="id_synthese" name="synthese" rows="7" class="dbt-champ" placeholder="Les arguments principaux, les points d'accord, les désaccords qui restent…">{{ v.synthese }}</textarea>
+        <label for="id_recommandations" class="dbt-lbl">Recommandations / leçons apprises</label>
+        <textarea id="id_recommandations" name="recommandations" rows="4" class="dbt-champ" placeholder="Une recommandation par ligne.">{{ v.recommandations }}</textarea>
+
+        <label class="dbt-lbl" for="id_synthese_document">Document de synthèse <small>PDF, Word, OpenDocument ou PowerPoint · 10 Mo au plus</small></label>
+        <label class="dbt-depot" id="dbtDepot">
+          <input type="file" id="id_synthese_document" name="synthese_document" accept=".pdf,.docx,.doc,.odt,.pptx">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg>
+          <span><b id="dbtDepotNom">Choisir un fichier</b><small>ou le déposer ici</small></span>
+        </label>
+        {% if debat.synthese_document %}
+        <p class="dbt-doc">Document actuel : <a href="{{ debat.synthese_document.url }}" target="_blank" rel="noopener">{{ debat.synthese_document.name|cut:"debats/syntheses/" }}</a>
+          <label><input type="checkbox" name="supprimer_synthese_document"> retirer</label></p>
+        {% endif %}
+      </div>
+
+      {# Étape 3 #}
+      <div class="dbt-etape">
+        <div class="dbt-etape-tete">
+          <span class="dbt-n">3</span>
+          <div><h3>Envoyer la synthèse aux participants</h3><p>Un e-mail personnel à chaque membre coché, avec les documents en pièces jointes. Les co-signataires sont prévenus de leur statut.</p></div>
+        </div>
+        {% if participants %}
+        <div class="dbt-raccourcis" role="group" aria-label="Sélection rapide">
+          <button type="button" data-choix="tous">Tous</button>
+          <button type="button" data-choix="cosignataires">Les co-signataires</button>
+          <button type="button" data-choix="nouveaux">Ceux qui ne l'ont pas reçue</button>
+          <button type="button" data-choix="aucun">Aucun</button>
+        </div>
+        <ul class="dbt-dest">
+          {% for p in participants %}
+          <li>
+            <label>
+              <input type="checkbox" name="destinataires" value="{{ p.personnel.pk }}" data-recu="{% if p.envoi and p.envoi.statut == 'envoye' %}1{% else %}0{% endif %}"{% if not p.envoi or p.envoi.statut != 'envoye' %}{% if p.mail %} checked{% endif %}{% endif %}{% if not p.mail %} disabled{% endif %}>
+              <span class="dbt-nom"><b>{{ p.nom }}</b><small>{% if p.mail %}{{ p.mail }}{% else %}pas d'adresse e-mail{% endif %}</small></span>
+              {% if p.envoi %}
+                {% if p.envoi.statut == 'envoye' %}<span class="dbt-recu">Reçue le {{ p.envoi.envoye_le|date:"j M, H:i" }}</span>
+                {% else %}<span class="dbt-echec" title="{{ p.envoi.erreur }}">Échec le {{ p.envoi.envoye_le|date:"j M" }}</span>{% endif %}
+              {% endif %}
+            </label>
+          </li>
+          {% endfor %}
+        </ul>
+        <label for="id_message" class="dbt-lbl">Mot de l'équipe <small>facultatif, en tête de l'e-mail</small></label>
+        <textarea id="id_message" name="message" rows="3" maxlength="2000" class="dbt-champ" placeholder="Merci à toutes et à tous pour la qualité des échanges…"></textarea>
+        {% if debat.document %}
+        <label class="dbt-option"><input type="checkbox" name="joindre_document_debat"> Joindre aussi le document d'origine du débat</label>
+        {% endif %}
+        {% if debat.statut != 'clos' %}
+        <label class="dbt-option"><input type="checkbox" name="cloturer" checked> Clôturer le débat au moment de l'envoi (plus aucune intervention possible)</label>
+        {% endif %}
+        {% endif %}
+      </div>
+
+      <div class="dbt-actions">
+        <button type="submit" name="action" value="enregistrer" class="dbt-secondaire">Enregistrer sans envoyer</button>
+        {% if participants %}
+        <button type="submit" name="action" value="envoyer" class="dbt-enregistrer" id="dbtEnvoyer">{% if debat.statut == 'clos' %}Envoyer la synthèse{% else %}Clôturer et envoyer{% endif %} <span id="dbtNbDest"></span></button>
+        {% endif %}
+      </div>
+    </form>
+
+    {% if envois %}
+    <details class="dbt-historique">
+      <summary>Historique des envois ({{ envois|length }})</summary>
+      <ul>{% for e in envois %}<li><span>{{ e.envoye_le|date:"j M Y, H:i" }}</span> {{ e.email|default:e.personnel }} · {% if e.statut == 'envoye' %}<b class="ok">envoyé</b>{% else %}<b class="ko">échec</b> {{ e.erreur }}{% endif %}</li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+  </section>
+  <script>
+    (function () {
+      var form = document.getElementById('formCloture');
+      if (!form) return;
+      var dests = [].slice.call(form.querySelectorAll('input[name="destinataires"]:not(:disabled)'));
+      var nb = document.getElementById('dbtNbDest');
+      function compter() { var n = dests.filter(function (c) { return c.checked; }).length; if (nb) nb.textContent = n ? '(' + n + ')' : ''; }
+      var b = document.getElementById('dbtProposer');
+      if (b) b.addEventListener('click', function () {
+        form.querySelectorAll('input[data-propose]').forEach(function (c) { if (c.dataset.propose === '1') c.checked = true; });
+      });
+      form.querySelectorAll('[data-choix]').forEach(function (bt) {
+        bt.addEventListener('click', function () {
+          var choix = bt.dataset.choix;
+          var signes = {};
+          form.querySelectorAll('input[name="cosignataires"]:checked').forEach(function (c) { signes[c.value] = 1; });
+          dests.forEach(function (c) {
+            c.checked = choix === 'tous' || (choix === 'cosignataires' && !!signes[c.value]) || (choix === 'nouveaux' && c.dataset.recu !== '1');
+          });
+          compter();
+        });
+      });
+      dests.forEach(function (c) { c.addEventListener('change', compter); });
+      compter();
+      /* nom du fichier choisi, et dépôt par glisser-déposer */
+      var depot = document.getElementById('dbtDepot'), champ = document.getElementById('id_synthese_document'), nom = document.getElementById('dbtDepotNom');
+      if (champ) champ.addEventListener('change', function () { nom.textContent = champ.files.length ? champ.files[0].name : 'Choisir un fichier'; depot.classList.toggle('plein', !!champ.files.length); });
+      if (depot) {
+        ['dragenter', 'dragover'].forEach(function (t) { depot.addEventListener(t, function (e) { e.preventDefault(); depot.classList.add('survol'); }); });
+        ['dragleave', 'drop'].forEach(function (t) { depot.addEventListener(t, function () { depot.classList.remove('survol'); }); });
+        depot.addEventListener('drop', function (e) { e.preventDefault(); if (e.dataTransfer.files.length) { champ.files = e.dataTransfer.files; champ.dispatchEvent(new Event('change')); } });
+      }
+      /* confirmation avant l'envoi : on ne rappelle pas un e-mail parti */
+      var env = document.getElementById('dbtEnvoyer');
+      if (env) env.addEventListener('click', function (e) {
+        var n = dests.filter(function (c) { return c.checked; }).length;
+        if (!n) { e.preventDefault(); alert("Cochez au moins un membre à qui envoyer la synthèse."); return; }
+        if (!confirm('Envoyer la synthèse à ' + n + ' membre' + (n > 1 ? 's' : '') + ' ?')) e.preventDefault();
+      });
+    })();
+  </script>
+  {% endif %}
+
+  <!-- Zone de suppression -->
+  {% if debat %}
+  <section class="rounded-xl border border-rose-500/30 bg-slate-900/85 p-5 dbt-danger">
+    <h2 class="text-base font-semibold text-rose-300">Supprimer le débat</h2>
+    <p class="mt-1 mb-3.5 text-xs text-slate-400">
+      Les {{ contributions|length }} actualité{{ contributions|length|pluralize }} rattachée{{ contributions|length|pluralize }} resteront dans les actualités sans être supprimées.
+    </p>
+    <form method="post" action="{% url 'debat-supprimer' debat.pk %}"
+          onsubmit="return confirm('Supprimer définitivement le débat N°{{ debat.numero }} ?')">
+      {% csrf_token %}
+      <button type="submit"
+              class="h-10 cursor-pointer rounded-lg border border-rose-500/40 bg-rose-500/15 px-4 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/25">
+        Supprimer le débat N°{{ debat.numero }}
+      </button>
+    </form>
+  </section>
+  {% endif %}
+
+  <script>
+    (function () {
+      const rubSelect = document.getElementById("id_rubrique");
+      const sousRubSelect = document.getElementById("id_sous_rubrique");
+      if (!rubSelect || !sousRubSelect) return;
+
+      const allSubOptions = Array.from(sousRubSelect.options)
+        .filter((opt) => opt.value !== "")
+        .map((opt) => ({
+          value: opt.value,
+          text: opt.textContent.trim(),
+          rubriqueId: opt.dataset.rubrique || "",
+        }));
+
+      function syncSousRubriques(selectedValue = "") {
+        const currentRub = rubSelect.value;
+        const currentVal = selectedValue || sousRubSelect.value;
+
+        sousRubSelect.innerHTML = '<option value="">Aucune sous-rubrique</option>';
+        allSubOptions.forEach((item) => {
+          if (!currentRub || item.rubriqueId === currentRub) {
+            const opt = new Option(item.text, item.value, false, item.value === currentVal);
+            opt.dataset.rubrique = item.rubriqueId;
+            sousRubSelect.add(opt);
+          }
+        });
+      }
+
+      rubSelect.addEventListener("change", () => syncSousRubriques(""));
+      syncSousRubriques("{{ v.sous_rubrique|default:'' }}");
+    })();
+  </script>
+</div>
     <!-- ═════════ APERÇU ═════════ -->
     <aside class="flex min-w-0 flex-[1_1_320px] flex-col gap-[18px] lg:sticky lg:top-4">
       <section aria-label="Aperçu sur le site" class="overflow-hidden rounded-[14px] border border-ligne bg-white">
         <div class="border-b border-ligne px-4 py-2.5 font-mono text-[10.5px] font-bold uppercase tracking-[.12em] text-gris">Aperçu sur le site</div>
-        <div id="ap-visuel" class="flex h-40 items-end bg-navy bg-cover bg-center p-4"{% if debat.image %} style="background-image:url('{{ debat.image.url }}')"{% endif %}>
+        <div id="ap-visuel" class="flex h-40 items-end bg-navy bg-cover bg-center p-4"{% if debat.photo %} style="background-image:url('{{ debat.photo.url }}')"{% endif %}>
           <b class="font-serif text-[64px] font-bold leading-[.9] text-gold [text-shadow:0_2px_12px_rgba(0,0,0,.35)]">N°<span id="ap-num">{{ v.numero }}</span></b>
         </div>
         <div class="px-[18px] pb-5 pt-4">
@@ -314,5 +952,4 @@ tailwind.config = {
   });
 })();
 </script>
-</body>
-</html>
+{%endblock%}

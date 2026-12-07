@@ -148,3 +148,8 @@ CELERY_BROKER_URL = "redis://meal-afrique-app-redis:6379/0"
 #CELERY_BROKER_URL = "redis://localhost:6379/0"
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
+
+# FIREBASE_CREDENTIALS_PATH = os.environ.get(
+#     "FIREBASE_CREDENTIALS_PATH",
+#     str(BASE_DIR / "secrets" / "projet-32090-firebase-adminsdk-9hynh-3280e755dc.json"),
+# )

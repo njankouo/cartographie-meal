@@ -21,8 +21,7 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
-
-# --- ENVIRONNEMENT VIRTUEL ---
+secrets/# --- ENVIRONNEMENT VIRTUEL ---
 .venv/
 venv/
 ENV/
@@ -57,4 +56,4 @@ htmlcov/
 # --- CELERY & AUTRES ---
 celerybeat-schedule
 celerybeat.pid
-*.pid
+*.pidsecrets/

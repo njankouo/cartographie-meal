@@ -4,11 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Synchronisations · Espace admin MEAL Afrique</title>
+{% load static %}
+<title>Espace admin MEAL Afrique</title>
+<meta name="theme-color" content="#FAF7F0">
+<link rel="icon" href="{% static 'img/logoOfficiel.jpg' %}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  /* Couleurs et polices de l'espace admin, utilisées par les pages qui héritent de ce gabarit (ex. : débat) */
+  tailwind.config = { theme: { extend: {
+    colors: { navy: '#0D2B5C', 'navy-ink': '#081C3D', 'navy-soft': '#EEF2F8', gold: '#C9A227', 'gold-ink': '#8A6510', 'gold-soft': '#F6EFD9',
+              gris: '#5E6676', encre: '#14213D', ligne: '#E8E1D1', 'ok-soft': '#E6F4EC', 'rouge-soft': '#FBEDEA' },
+    fontFamily: { serif: ['Fraunces', 'Georgia', 'serif'], mono: ['"JetBrains Mono"', 'monospace'], sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] }
+  } } };
+</script>
 <style>
+/* Styles des pages de l'espace admin qui héritent de ce gabarit (actualités, synchronisation…) : inchangés */
+
 :root{
   --navy:#0D2B5C; --navy-2:#1F3864; --navy-ink:#081C3D; --navy-soft:#EEF2F8;
   --gold:#C9A227; --gold-2:#B8860B; --gold-txt:#8A6510; --gold-soft:#F4ECD3;
@@ -33,7 +47,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 
 /* ───── Barre admin ───── */
 .adminbar{position:sticky;top:0;z-index:50;background:var(--navy-ink);color:#DCE3F0;border-bottom:2px solid var(--gold)}
-.adminbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px}
+.adminbar .wrap{max-width:1280px;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px}
 .ab-brand{display:flex;align-items:center;gap:12px;color:#fff}
 .ab-mark{width:34px;height:34px;display:grid;place-items:center;background:var(--navy);color:var(--gold);font-family:var(--serif);font-weight:900;font-size:14px;box-shadow:inset 0 0 0 1px rgba(201,162,39,.5)}
 .ab-brand b{font-family:var(--serif);font-size:16px}
@@ -294,8 +308,8 @@ dialog::backdrop{background:rgba(5,18,48,.55);backdrop-filter:blur(3px)}
 footer{padding:28px 0 40px;font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
-</style>
-<style>
+
+
 /* ═════════ Ajout : menus de la barre admin (Communication, Données) ═════════ */
 .ab-menus{display:flex;align-items:center;gap:2px;margin-right:6px}
 .ab-top.is-current,.ab-top[aria-current]{background:rgba(255,255,255,.1);color:#fff}
@@ -315,8 +329,8 @@ footer{padding:28px 0 40px;font-family:var(--mono);font-size:11px;color:var(--mu
 .ab-item[aria-current]{background:var(--gold-soft)}
 @media(max-width:900px){.ab-menu .ab-panel{position:fixed;left:12px;right:12px;top:64px;min-width:0}}
 @media(max-width:640px){.ab-menu .chev{display:none}.ab-link span{display:none}.ab-brand > span:last-child{display:none}.ab-menus{margin-right:0;flex:none}.ab-right{gap:2px}.ab-user{display:none}}
-</style>
-<style>
+
+
 /* ═════════ Page : statuts de synchronisation ═════════ */
 .sy-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin-bottom:34px}
 .src{padding:20px 22px;border-left:5px solid var(--line);display:flex;flex-direction:column;gap:12px;transition:box-shadow .2s,transform .2s}
@@ -350,50 +364,304 @@ footer{padding:28px 0 40px;font-family:var(--mono);font-size:11px;color:var(--mu
 .stat.is-err b{color:var(--err)}
 @media(max-width:640px){.hist th:nth-child(4),.hist td:nth-child(4){display:none}}
 @media(prefers-reduced-motion:reduce){.s-cours .dot2{animation:none}.src{transition:none}}
+
+
+
+
+.adminbar .ab-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  text-decoration: none;
+  line-height: 1.1;
+}
+
+.adminbar .ab-logo {
+  height: 24px;
+  width: 24px;
+  max-width: 24px;
+  object-fit: cover;
+  border-radius: 5px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.adminbar .ab-brand span b {
+  font-size: 0.88rem;
+  display: block;
+}
+
+.adminbar .ab-brand span small {
+  font-size: 0.68rem;
+  opacity: 0.75;
+  display: block;
+}
+
+</style>
+<style>
+:root{
+  --navy:#0D2B5C;--navy-2:#1F3864;--navy-ink:#081C3D;--navy-soft:#EEF2F8;
+  --gold:#C9A227;--gold-2:#E2BE4E;--gold-txt:#8A6510;--gold-soft:#F6EFD9;
+  --paper:#FAF7F0;--card:#FFFFFF;--line:#E8E1D1;--line-2:#F0EBE0;--ink:#14213D;--muted:#5E6676;
+  --ok:#1E7A52;--ok-soft:#E6F4EC;--err:#B3412E;--err-soft:#FBEDEA;--draft:#7A6A4A;--draft-soft:#F3EFE6;--sky:#3B6FD1;--sky-soft:#E9F0FC;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;--sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);--r:16px;--ombre:0 1px 2px rgba(13,43,92,.04),0 10px 28px -18px rgba(13,43,92,.28);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+@media(min-width:760px){.wrap{padding:0 32px}}
+.sr,.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ───── Barre admin ───── */
+.adminbar{position:sticky;top:0;z-index:50;color:var(--ink);background:rgba(255,255,255,.88);backdrop-filter:saturate(1.3) blur(10px);-webkit-backdrop-filter:saturate(1.3) blur(10px);border-bottom:1px solid var(--line)}
+.adminbar .wrap{max-width:1280px;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.adminbar .ab-brand{display:inline-flex;align-items:center;gap:10px;color:var(--navy);line-height:1.1}
+.adminbar .ab-logo{width:34px;height:34px;border-radius:9px;object-fit:cover;flex-shrink:0;background:var(--navy)}
+.adminbar .ab-brand span b{display:block;font-family:var(--serif);font-size:17px;font-weight:700}
+.adminbar .ab-brand span small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.ab-right{display:flex;align-items:center;gap:4px}
+.ab-menus{display:flex;align-items:center;gap:2px;margin-right:4px}
+.ab-link{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;font-size:13.5px;font-weight:600;color:var(--muted);border-radius:10px;transition:background .2s,color .2s}
+.ab-link:hover{background:var(--navy-soft);color:var(--navy)}
+.ab-link svg{width:17px;height:17px}
+.ab-top.is-current,.ab-top[aria-current]{color:var(--navy)}
+.ab-menu{position:relative}
+.ab-menu>summary{list-style:none;cursor:pointer}
+.ab-menu>summary::-webkit-details-marker{display:none}
+.ab-menu .chev{width:7px;height:7px;margin-left:2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.ab-menu[open] .chev{transform:rotate(-135deg) translate(-2px,-2px)}
+.ab-menu[open]>summary{background:var(--navy-soft);color:var(--navy)}
+.ab-badge{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--err);color:#fff;font-size:10.5px;font-weight:700;display:inline-grid;place-items:center}
+.ab-badge:empty{display:none}
+.ab-panel{position:absolute;left:0;top:calc(100% + 8px);z-index:70;min-width:290px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 28px 50px -24px rgba(8,28,61,.35);animation:monte .2s var(--ease) both}
+.ab-item{display:flex;align-items:flex-start;gap:12px;padding:11px 12px;border-radius:10px;transition:background .15s}
+.ab-item:hover,.ab-item:focus-visible{background:var(--navy-soft)}
+.ab-item svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--navy)}
+.ab-item b{display:block;font-size:14px}
+.ab-item small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:1px}
+.ab-item[aria-current]{background:var(--gold-soft)}
+.ab-user{display:none;align-items:center;gap:10px;padding:0 10px 0 14px;color:var(--ink);margin-left:6px;font-size:13.5px;font-weight:600;border-left:1px solid var(--line)}
+.ab-user i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold-txt);font-style:normal;font-weight:800;font-size:13px}
+@media(min-width:1000px){.ab-user{display:flex}}
+@media(max-width:900px){.ab-menu .ab-panel{position:fixed;left:12px;right:12px;top:68px;min-width:0}}
+@media(max-width:720px){.ab-link span,.ab-menu .chev{display:none}.ab-brand span small{display:none}}
+@keyframes monte{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* ───── Tableau de bord ───── */
+.ops-dash{padding:30px 0 64px}
+.ops-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:26px}
+.ops-date{font-size:13.5px;color:var(--muted);font-weight:600}
+.ops-title{margin-top:4px;font-family:var(--serif);font-size:clamp(28px,3.6vw,40px);font-weight:900;line-height:1.08;letter-spacing:-.02em;color:var(--navy)}
+.ops-sub{margin-top:6px;color:var(--muted);font-size:15px}
+.ops-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ops-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border-radius:12px;font-size:14px;font-weight:700;border:1.5px solid transparent;white-space:nowrap;transition:background .2s,border-color .2s,color .2s,transform .2s var(--ease)}
+.ops-btn:active{transform:scale(.98)}
+.ops-btn svg{width:16px;height:16px;flex:none}
+.ops-btn-teal{background:var(--navy);color:#fff}
+.ops-btn-teal:hover{background:var(--navy-2)}
+.ops-btn-purple{background:var(--gold);color:var(--navy-ink)}
+.ops-btn-purple:hover{background:var(--gold-2)}
+.ops-btn-ghost{background:var(--card);color:var(--navy);border-color:var(--line)}
+.ops-btn-ghost:hover{border-color:var(--navy)}
+
+.ops-kpis{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:24px}
+@media(min-width:760px){.ops-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1180px){.ops-kpis{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.ops-kpi{display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);box-shadow:var(--ombre)}
+.ops-kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ops-kpi-label{font-size:13px;font-weight:600;color:var(--muted)}
+.ops-kpi-badge{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none}
+.ops-kpi-badge svg{width:16px;height:16px}
+.ops-kpi-val{font-family:var(--serif);font-size:32px;font-weight:700;line-height:1;color:var(--navy);font-variant-numeric:tabular-nums}
+.ops-kpi-note{font-size:12.5px;color:var(--muted)}
+.ops-kpi.alerte{border-color:#F0C7BF;background:#FFFBFA}
+.ops-kpi.alerte .ops-kpi-val{color:var(--err)}
+.k-navy{background:var(--navy-soft);color:var(--navy)}.k-gold{background:var(--gold-soft);color:var(--gold-txt)}.k-sky{background:var(--sky-soft);color:var(--sky)}
+.k-ok{background:var(--ok-soft);color:var(--ok)}.k-err{background:var(--err-soft);color:var(--err)}.k-draft{background:var(--draft-soft);color:var(--draft)}
+
+.ops-grid{display:grid;gap:20px;align-items:start}
+@media(min-width:1080px){.ops-grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}}
+.ops-col{display:grid;gap:20px;min-width:0}
+.ops-panel{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--ombre);overflow:hidden;min-width:0}
+.ops-panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 12px;padding:18px 20px;border-bottom:1px solid var(--line-2)}
+.ops-panel-head>span:first-child,.ops-panel-head h2{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--navy)}
+.ops-panel-head h2 small{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--muted);margin-left:6px}
+.ops-panel-head>div{display:flex;flex-wrap:wrap;gap:8px}
+.ops-input,.ops-select,.ops-textarea{width:100%;min-height:40px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);font:inherit;font-size:14px;color:var(--ink);transition:border-color .15s,box-shadow .15s,background .15s}
+.ops-textarea{padding:10px 12px;line-height:1.5;resize:vertical}
+.ops-select{appearance:none;-webkit-appearance:none;padding-right:32px;cursor:pointer;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235E6676' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 10px center/14px no-repeat}
+.ops-input:focus,.ops-select:focus,.ops-textarea:focus{outline:none;border-color:var(--navy);background:#fff;box-shadow:0 0 0 3px rgba(201,162,39,.25)}
+#live-search-actu{width:200px!important}#live-filter-rub{width:170px!important}#live-search-debat{width:160px!important}#live-filter-debat{width:120px!important}
+@media(max-width:600px){.ops-panel-head>div{width:100%}.ops-panel-head>div>*{flex:1 1 0;width:auto!important;min-width:0}}
+.ops-scroll{max-height:640px;overflow:auto}
+.ops-scroll::-webkit-scrollbar{width:8px}.ops-scroll::-webkit-scrollbar-thumb{background:#DDD5C4;border-radius:99px}
+
+/* débats */
+.debate-stack{display:grid;gap:12px;padding:16px}
+.debate-card{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .2s,box-shadow .2s}
+.debate-card:hover{border-color:#D9CCA4;box-shadow:0 14px 30px -24px rgba(13,43,92,.45)}
+.debate-card.is-selected{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.2)}
+.debate-card[data-state="closed"] .debate-vis{filter:grayscale(.6)}
+.debate-vis{width:96px;height:96px;border-radius:10px;overflow:hidden;background:var(--navy-soft);display:grid;place-items:center;font-family:var(--serif);font-size:26px;font-weight:700;color:var(--navy)}
+.debate-vis img{width:100%;height:100%;object-fit:cover}
+.debate-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12.5px;color:var(--muted)}
+.debate-title{margin-top:4px;font-family:var(--serif);font-size:17px;font-weight:700;line-height:1.3;color:var(--navy)}
+.debate-title a:hover{text-decoration:underline;text-underline-offset:3px}
+.debate-desc{margin-top:4px;font-size:13.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.debate-desc:empty{display:none}
+.debate-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--muted)}
+.debate-foot strong{color:var(--ink)}
+.debate-foot .acts{display:flex;flex-wrap:wrap;gap:6px}
+.debate-reply-drawer{grid-column:1/-1;display:none;padding-top:10px;border-top:1px dashed var(--line)}
+.debate-reply-drawer.open{display:block}
+.debate-reply-drawer form{display:flex;gap:8px}
+@media(max-width:560px){.debate-card{grid-template-columns:64px minmax(0,1fr)}.debate-vis{width:64px;height:64px;font-size:20px}}
+.mini-action{display:inline-flex;align-items:center;min-height:32px;padding:0 11px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);font-size:12.5px;font-weight:700;color:var(--navy);transition:all .15s}
+.mini-action:hover{border-color:var(--navy);background:var(--navy-soft)}
+.btn-toggle-status:hover{border-color:var(--err);color:var(--err);background:var(--err-soft)}
+.debate-card[data-state="closed"] .btn-toggle-status:hover{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700}
+.pill-ok{background:var(--ok-soft);color:var(--ok)}
+.pill-muted{background:var(--draft-soft);color:var(--draft)}
+.pill-debate{background:var(--gold-soft);color:var(--gold-txt)}
+.pill-err{background:var(--err-soft);color:var(--err)}
+.state-label{font-weight:700}
+.debate-card[data-state="open"] .state-label{color:var(--ok)}
+
+/* actualités */
+.ops-table{width:100%;border-collapse:collapse;font-size:14px}
+.ops-table th{position:sticky;top:0;z-index:2;background:#FCFAF5;color:var(--muted);font-size:12px;font-weight:700;text-align:left;padding:10px 16px;border-bottom:1px solid var(--line)}
+.ops-table td{padding:12px 16px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.ops-table tbody tr{transition:background .15s}
+.ops-table tbody tr:hover{background:#FCFAF5}
+.ops-table tbody tr:last-child td{border-bottom:0}
+.a-titre{display:flex;align-items:center;gap:12px;min-width:0}
+.a-vg{width:56px;height:42px;flex:none;border-radius:8px;overflow:hidden;background:var(--navy-soft);display:grid;place-items:center;font-family:var(--serif);font-weight:700;color:var(--navy)}
+.a-vg img{width:100%;height:100%;object-fit:cover}
+.a-titre b{display:block;font-weight:600;line-height:1.35}
+.a-titre small{display:block;font-size:12px;color:var(--muted)}
+.a-actions{display:flex;gap:6px;justify-content:flex-end}
+@media(max-width:700px){.ops-table th:nth-child(2),.ops-table td:nth-child(2),.ops-table th:nth-child(3),.ops-table td:nth-child(3){display:none}}
+
+/* file de modération et interventions */
+.liste{list-style:none;display:grid}
+.liste li{padding:14px 18px;border-bottom:1px solid var(--line-2)}
+.liste li:last-child{border-bottom:0}
+.liste .haut{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px}
+.liste .haut b{font-size:14px}
+.liste .haut time{margin-left:auto;font-size:12px;color:var(--muted)}
+.liste p{margin-top:6px;font-size:13.5px;color:#3B4456;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.liste .ou{display:block;margin-top:6px;font-size:12.5px;color:var(--muted)}
+.liste .ou a{color:var(--navy);font-weight:700}
+.liste .ou a:hover{text-decoration:underline;text-underline-offset:3px}
+.liste form{display:inline-flex;gap:6px;margin-top:8px}
+.vide{padding:28px 20px;text-align:center;color:var(--muted);font-size:14px}
+.vide b{display:block;font-family:var(--serif);font-size:17px;color:var(--navy);margin-bottom:2px}
+
+/* fenêtre « Lancer un débat » */
+.debat-modal-bg{position:fixed;inset:0;z-index:1060;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(8,28,61,.4);backdrop-filter:blur(3px)}
+.debat-modal-bg.open{display:flex}
+.debat-modal-box{width:100%;max-width:520px;background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(8,28,61,.5);animation:monte .25s var(--ease) both}
+.debat-modal-box form{padding:20px}
+.debat-modal-box label{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px}
+.debat-modal-box form>div{margin-bottom:16px}
+.debat-modal-box .pied{display:flex;justify-content:flex-end;gap:8px;margin:20px -20px -20px;padding:16px 20px;background:#FCFAF5;border-top:1px solid var(--line-2)}
+.toast-banner{position:fixed;bottom:20px;right:20px;z-index:1100;display:none;padding:12px 16px;border-radius:12px;background:var(--navy-ink);color:#fff;font-size:14px;font-weight:600;box-shadow:0 20px 40px -20px rgba(8,28,61,.6)}
+@media(max-width:560px){.toast-banner{left:16px;right:16px}}
+
+/* messages Django */
+.msgs{display:grid;gap:8px;margin-bottom:18px}
+.msg{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:12px;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--card)}
+.msg-success{background:var(--ok-soft);border-color:#BFE3CF;color:#155C3D}
+.msg-error{background:var(--err-soft);border-color:#F0C7BF;color:#8E3222}
+.msg button{opacity:.6}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* ← ajout : sobriété typographique. Les petites étiquettes en capitales espacées (style « machine »)
+   repassent en texte normal, sur toutes les pages qui utilisent ce gabarit. */
+.kicker,.ab-brand small,.fc-head h2 small,.cond-title,.tab .opt,.pv-live,.pv-label,.pv-tag,.pv-link,.r-type,.hist th{
+  font-family:var(--sans,"Plus Jakarta Sans",system-ui,sans-serif);letter-spacing:.01em;text-transform:none}
+.kicker,.fc-head h2 small,.cond-title{font-size:12.5px}
+.ab-brand small{font-size:11.5px}
+.btn{font-family:var(--sans,"Plus Jakarta Sans",system-ui,sans-serif);font-size:14px;letter-spacing:0;text-transform:none}
+.hist th,.r-type,.pv-label{font-size:12px}
+
+/* ← ajout : visages des contributeurs sur les cartes de débat */
+.a-visages{display:inline-flex;padding-left:8px;vertical-align:middle;margin-left:8px}
+.a-visages i{display:grid;place-items:center;width:26px;height:26px;margin-left:-8px;border-radius:50%;overflow:hidden;border:2px solid #fff;background:#EDF1F7;color:#0D2B5C;font-style:normal;font-size:10px;font-weight:700}
+.a-visages i.signe{border-color:#C9A227;background:#F5EEDC;color:#8A6510}
+.a-visages i.plus{background:#0D2B5C;color:#fff}
+.a-visages img{width:100%;height:100%;object-fit:cover}
 </style>
 </head>
 <body>
 
-
 <!-- ═════════ BARRE ADMIN ═════════ -->
 <header class="adminbar">
   <div class="wrap">
-    <a href="" class="ab-brand">
-      <span class="ab-mark" aria-hidden="true">MA</span>
+    <a href="/dashboard/" class="ab-brand">
+      <img src="{% static 'img/logoOfficiel.jpg' %}" alt="Logo MEAL Afrique" class="ab-logo" width="34" height="34">
       <span><b>MEAL Afrique</b><small>Espace admin</small></span>
     </a>
     <nav class="ab-right" aria-label="Navigation admin">
-
       <div class="ab-menus">
-        <a class="ab-link ab-top" href="/actualite/">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Actualités</span></a>
         <details class="ab-menu">
-          <summary class="ab-link ab-top" title="Communication"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg><span>Communication</span><i class="chev" aria-hidden="true"></i></summary>
+          <summary class="ab-link ab-top" title="Actualités">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>
+            <span>Actualités et Débats</span>
+            <i class="chev" aria-hidden="true"></i>
+          </summary>
           <div class="ab-panel">
-            <a class="ab-item" href="/send-mail/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg><span><b>Envoyer un mail groupé</b><small>Écrire à tout ou partie des membres.</small></span></a>
-            <a class="ab-item" href="/m/#envois"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span><b>Historique des envois</b><small>Envois passés, programmés et en échec.</small></span></a>
+            <a class="ab-item" href="/actualite/">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>
+              <span><b>Actualités</b><small>Écrire une actualité.</small></span>
+            </a>
+            <a class="ab-item" href="{% url 'debat-nouveau' %}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span><b>Nouveau débat</b><small>Préparer un débat numéroté.</small></span>
+            </a>
           </div>
         </details>
+
         <details class="ab-menu">
-          <summary class="ab-link ab-top is-current" title="Données"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5M3 12a9 9 0 0 0 15 6.7L21 16"/><path d="M16 16h5v5"/></svg><span>Données</span><b class="ab-badge" title="Synchronisations en échec">2</b><i class="chev" aria-hidden="true"></i></summary>
+          <summary class="ab-link ab-top" title="Données">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5M3 12a9 9 0 0 0 15 6.7L21 16"/><path d="M16 16h5v5"/></svg>
+            <span>Données</span>
+            <b class="ab-badge" title="Synchronisations en échec"></b>
+            <i class="chev" aria-hidden="true"></i>
+          </summary>
           <div class="ab-panel">
-            <a class="ab-item" href="/s/" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5M3 12a9 9 0 0 0 15 6.7L21 16"/><path d="M16 16h5v5"/></svg><span><b>Statuts de synchronisation</b><small>État de chaque source de données.</small></span></a>
-            <a class="ab-item" href="/s/#journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span><b>Journal des synchronisations</b><small>Dernières exécutions et erreurs.</small></span></a>
+            <a class="ab-item" href="/s/">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5M3 12a9 9 0 0 0 15 6.7L21 16"/><path d="M16 16h5v5"/></svg>
+              <span><b>Statuts de synchronisation</b><small>État de chaque source de données.</small></span>
+            </a>
+            <a class="ab-item" href="/s/#journal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+              <span><b>Journal des synchronisations</b><small>Dernières exécutions et erreurs.</small></span>
+            </a>
           </div>
         </details>
       </div>
+
       <a class="ab-link" href="/" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
         <span>Voir le journal</span>
       </a>
-      <a class="ab-link" href="/adm/">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-        <span>Admin Django</span>
-      </a>
-      <span class="ab-user"><i aria-hidden="true">A</i>{{request.user.first_name}}.</span>
+
+      <span class="ab-user">
+        <i aria-hidden="true">{{ request.user.first_name|slice:":1"|upper|default:"A" }}</i>
+        {{ request.user.first_name|default:request.user.username }}
+      </span>
+
       <form method="post" action="/logout_admin/">
-        
-        <button type="submit" class="ab-link">
+        {% csrf_token %}
+        <button type="submit" class="ab-link" title="Déconnexion">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
           <span>Déconnexion</span>
         </button>
@@ -401,133 +669,394 @@ footer{padding:28px 0 40px;font-family:var(--mono);font-size:11px;color:var(--mu
     </nav>
   </div>
 </header>
-<main class="wrap">
-  <div class="page-head">
+
+{% block main %}
+<main class="ops-dash wrap">
+
+  {% if messages %}
+  <div class="msgs" role="status">
+    {% for message in messages %}<div class="msg msg-{{ message.tags }}"><span>{{ message }}</span><button type="button" aria-label="Fermer" onclick="this.parentNode.remove()">✕</button></div>{% endfor %}
+  </div>
+  {% endif %}
+
+  <header class="ops-header">
     <div>
-      <span class="kicker">Données</span>
-      <h1>Statuts de synchronisation</h1>
-      <p>État de chaque source de données du journal et des espaces membres. Relancez une synchronisation en échec depuis sa carte.</p>
+      <p class="ops-date">{% now "l j F Y" %}</p>
+      <h1 class="ops-title">Bonjour{% if request.user.first_name %} {{ request.user.first_name }}{% endif %}</h1>
+      <p class="ops-sub">{% if a_moderer_count %}{{ a_moderer_count }} message{{ a_moderer_count|pluralize }} attend{{ a_moderer_count|pluralize:"ent" }} votre décision.{% else %}Rien à modérer : la communauté débat sereinement.{% endif %}</p>
     </div>
-    <form method="post" action="">
-      <button class="btn btn-navy" type="submit"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5"/></svg>Tout synchroniser</button>
-    </form>
-  </div>
-
-  
-
-  <div class="stats sy" id="syStats">
-    <div class="stat"><b data-k="total">4</b><span>sources suivies</span></div>
-    <div class="stat is-live"><b data-k="ok">0</b><span>à jour</span></div>
-    <div class="stat"><b data-k="cours">0</b><span>en cours ou en attente</span></div>
-    <div class="stat is-err"><b data-k="erreur">0</b><span>en échec</span></div>
-  </div>
-
-  <div class="sy-tools">
-    <div class="chips" role="group" aria-label="Filtrer par statut">
-      <button type="button" class="chip" data-f="all" aria-pressed="true">Toutes</button>
-      <button type="button" class="chip" data-f="erreur" aria-pressed="false">En échec</button>
-      <button type="button" class="chip" data-f="cours" aria-pressed="false">En cours</button>
-      <button type="button" class="chip" data-f="ok" aria-pressed="false">À jour</button>
+    <div class="ops-actions">
+      <a href="{% url 'actualite' %}" class="ops-btn ops-btn-ghost">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        Gérer actualités
+      </a>
+      <a href="{% url 'debat-nouveau' %}" class="ops-btn ops-btn-ghost">Nouveau débat complet</a>
+      <button type="button" id="btn-open-debat-modal" class="ops-btn ops-btn-purple">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+        Lancer un débat
+      </button>
     </div>
-    <label class="sy-auto"><input type="checkbox" id="syAuto"> Actualiser toutes les 30 s</label>
-  </div>
+  </header>
 
-  <div class="sy-grid" id="syGrid">
-    
-    <article class="card src s-ok" data-s="ok">
-      <div class="src-top">
-        <div><h3>Annuaire des experts</h3><small>Profils et expertises</small></div>
-        <span class="st st-ok"><i class="dot2"></i>ok</span>
-      </div>
-      <dl>
-        <dt>Dernière synchro</dt><dd><time datetime="2026-10-19T09:30:00">19/10/2026 09:30</time></dd>
-        <dt>Enregistrements</dt><dd>214</dd>
-        <dt>Durée</dt><dd>12 s</dd>
-        <dt>Prochaine</dt><dd>19/10/2026 09:30</dd>
-      </dl>
-      
-      <form method="post" action="">
-        <button type="submit" class="btn btn-line">Synchroniser maintenant</button>
-      </form>
-    </article>
-    
-    <article class="card src s-erreur" data-s="erreur">
-      <div class="src-top">
-        <div><h3>Adhésions</h3><small>Membres et paiements</small></div>
-        <span class="st st-erreur"><i class="dot2"></i>erreur</span>
-      </div>
-      <dl>
-        <dt>Dernière synchro</dt><dd><time datetime="2026-10-19T09:30:00">19/10/2026 09:30</time></dd>
-        <dt>Enregistrements</dt><dd>0</dd>
-        <dt>Durée</dt><dd>3 s</dd>
-        <dt>Prochaine</dt><dd>—</dd>
-      </dl>
-      <div class="err" role="alert">ConnectionTimeout: api.partenaire.org:443</div>
-      <form method="post" action="">
-        <button type="submit" class="btn btn-gold">Relancer</button>
-      </form>
-    </article>
-    
-    <article class="card src s-cours" data-s="cours">
-      <div class="src-top">
-        <div><h3>Journal</h3><small>Actualités publiées</small></div>
-        <span class="st st-cours"><i class="dot2"></i>cours</span>
-      </div>
-      <dl>
-        <dt>Dernière synchro</dt><dd><time datetime="2026-10-19T09:30:00">19/10/2026 09:30</time></dd>
-        <dt>Enregistrements</dt><dd>0</dd>
-        <dt>Durée</dt><dd>—</dd>
-        <dt>Prochaine</dt><dd>—</dd>
-      </dl>
-      
-      <form method="post" action="">
-        <button type="submit" class="btn btn-line" disabled>Synchroniser maintenant</button>
-      </form>
-    </article>
-    
-    <article class="card src s-attente" data-s="attente">
-      <div class="src-top">
-        <div><h3>Statistiques</h3><small>Genre, pays</small></div>
-        <span class="st st-attente"><i class="dot2"></i>attente</span>
-      </div>
-      <dl>
-        <dt>Dernière synchro</dt><dd><time datetime="2026-10-19T09:30:00">19/10/2026 09:30</time></dd>
-        <dt>Enregistrements</dt><dd>1248</dd>
-        <dt>Durée</dt><dd>—</dd>
-        <dt>Prochaine</dt><dd>—</dd>
-      </dl>
-      
-      <form method="post" action="">
-        <button type="submit" class="btn btn-line">Synchroniser maintenant</button>
-      </form>
-    </article>
-    
-  </div>
-
-  <section id="journal" style="scroll-margin-top:90px;margin-bottom:60px">
-    <div class="page-head" style="padding:10px 0 16px"><div><span class="kicker">Historique</span><h2>Journal des synchronisations</h2></div></div>
-    <div class="card tw">
-      <table class="hist">
-        <thead><tr><th>Source</th><th>Statut</th><th>Enregistrements</th><th>Durée</th><th>Date</th></tr></thead>
-        <tbody>
-        
-          <tr><td><b>Adhésions</b><br><small class="mono" style="color:var(--err)">ConnectionTimeout</small></td>
-              <td><span class="st st-erreur">erreur</span></td>
-              <td class="mono">0</td><td class="mono">3 s</td>
-              <td class="mono">19/10/2026 09:30</td></tr>
-        
-          <tr><td><b>Annuaire des experts</b></td>
-              <td><span class="st st-ok">ok</span></td>
-              <td class="mono">214</td><td class="mono">12 s</td>
-              <td class="mono">19/10/2026 09:30</td></tr>
-        
-        </tbody>
-      </table>
+  <!-- Chiffres -->
+  <section class="ops-kpis" aria-label="Chiffres clés">
+    <div class="ops-kpi">
+      <div class="ops-kpi-top"><span class="ops-kpi-label">Actualités</span><span class="ops-kpi-badge k-navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg></span></div>
+      <div class="ops-kpi-val" id="kpi-actualites">{{ actualites|length|default:0 }}</div>
+      <span class="ops-kpi-note">{{ actualites_publiques|default:0 }} publiée{{ actualites_publiques|pluralize }}</span>
+    </div>
+    <div class="ops-kpi">
+      <div class="ops-kpi-top"><span class="ops-kpi-label">Débats ouverts</span><span class="ops-kpi-badge k-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span></div>
+      <div class="ops-kpi-val" id="kpi-debats-ouverts">{{ debats_ouverts_count|default:0 }}</div>
+      <span class="ops-kpi-note">sur {{ debats|length }} débat{{ debats|length|pluralize }}</span>
+    </div>
+    <div class="ops-kpi">
+      <div class="ops-kpi-top"><span class="ops-kpi-label">Interventions</span><span class="ops-kpi-badge k-sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span></div>
+      <div class="ops-kpi-val" id="kpi-interventions">{{ participations_count|default:0 }}</div>
+      <span class="ops-kpi-note">publiées dans les débats</span>
+    </div>
+    <div class="ops-kpi">
+      <div class="ops-kpi-top"><span class="ops-kpi-label">Membres</span><span class="ops-kpi-badge k-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span></div>
+      <div class="ops-kpi-val">{{ membres_count|default:0 }}</div>
+      <span class="ops-kpi-note">+{{ nouveaux_membres|default:0 }} en 30 jours</span>
+    </div>
+    <div class="ops-kpi{% if a_moderer_count %} alerte{% endif %}">
+      <div class="ops-kpi-top"><span class="ops-kpi-label">À modérer</span><span class="ops-kpi-badge k-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span></div>
+      <div class="ops-kpi-val">{{ a_moderer_count|default:0 }}</div>
+      <span class="ops-kpi-note">signalés ou masqués</span>
+    </div>
+    <div class="ops-kpi">
+      <div class="ops-kpi-top"><span class="ops-kpi-label">Rubriques</span><span class="ops-kpi-badge k-draft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span></div>
+      <div class="ops-kpi-val" id="kpi-rubriques">{{ rubriques|length|default:0 }}</div>
+      <span class="ops-kpi-note">pour classer le journal</span>
     </div>
   </section>
+
+  <div class="ops-grid">
+    <div class="ops-col">
+      <!-- Débats -->
+      <section class="ops-panel" aria-labelledby="t-debats">
+        <div class="ops-panel-head">
+          <h2 id="t-debats">Débats</h2>
+          <div>
+            <label class="sr" for="live-search-debat">Rechercher un débat</label>
+            <input type="search" id="live-search-debat" class="ops-input" placeholder="Sujet…">
+            <label class="sr" for="live-filter-debat">Statut</label>
+            <select id="live-filter-debat" class="ops-select">
+              <option value="all">Tous</option>
+              <option value="open">Ouverts</option>
+              <option value="closed">Clos</option>
+            </select>
+          </div>
+        </div>
+        <div class="ops-scroll">
+          <div class="debate-stack" id="live-debats-list">
+            {% for d in debats|default_if_none:"" %}
+            <article class="debate-card" data-id="{{ d.id }}" data-topic="{{ d.titre|default:''|lower }}" data-state="{% if d.statut == 'clos' %}closed{% else %}open{% endif %}">
+              <a class="debate-vis" href="{% url 'debat-modifier' d.pk %}" tabindex="-1" aria-hidden="true">{% if d.vignette_url %}<img src="{{ d.vignette_url }}" alt="" loading="lazy" decoding="async">{% else %}{{ d.numero|default:"·" }}{% endif %}</a>
+              <div>
+                <div class="debate-top">
+                  <span>N°{{ d.numero }}</span>
+                  {% if d.rubrique %}<span class="pill pill-debate">{{ d.rubrique }}</span>{% endif %}
+                  {% if not d.is_public %}<span class="pill pill-muted">Privé</span>{% endif %}
+                  <span>{{ d.date_creation|date:"j M Y"|default:"" }}{% if d.date_cloture %} → {{ d.date_cloture|date:"j M" }}{% endif %}</span>
+                </div>
+                <h3 class="debate-title"><a href="{% url 'debat-modifier' d.pk %}">{{ d.titre|default:"Débat" }}</a></h3>
+                <p class="debate-desc">{{ d.resume|default:d.description|default:"" }}</p>
+                <div class="debate-foot">
+                  <span><strong class="reply-count-val">{{ d.nb_interventions|default:0 }}</strong> intervention(s) · <span class="state-label">{% if d.statut == 'clos' %}Clos{% else %}Ouvert{% endif %}</span>{% if d.nb_cosignataires %} · {{ d.nb_cosignataires }} co-signataire{{ d.nb_cosignataires|pluralize }}{% endif %}</span>
+                  {% if d.visages %}<span class="a-visages" title="{{ d.nb_visages }} contributeur{{ d.nb_visages|pluralize }}">{% for c in d.visages|slice:":6" %}<i class="{% if c.cosigne %}signe{% endif %}">{% if c.photo %}<img src="{{ c.photo }}" alt="" width="26" height="26" loading="lazy">{% else %}{{ c.initiales }}{% endif %}</i>{% endfor %}{% if d.nb_visages > 6 %}<i class="plus">+{{ d.nb_visages|add:"-6" }}</i>{% endif %}</span>{% endif %}
+                  <span class="acts">
+                    <a class="mini-action" href="{{ d.get_absolute_url }}" target="_blank" rel="noopener">Voir</a>
+                    <button type="button" class="mini-action btn-toggle-reply" data-target="drawer-{{ d.id }}">Répondre</button>
+                    <button type="button" class="mini-action btn-toggle-status" data-id="{{ d.id }}">{% if d.statut == 'clos' %}Rouvrir{% else %}Clore{% endif %}</button>
+                  </span>
+                </div>
+              </div>
+              <div class="debate-reply-drawer" id="drawer-{{ d.id }}">
+                <form class="form-quick-reply" data-id="{{ d.id }}">
+                  {% csrf_token %}
+                  <input type="text" name="contenu" class="ops-input" placeholder="Intervenir au nom de l'équipe…" required minlength="2">
+                  <button type="submit" class="ops-btn ops-btn-teal">Envoyer</button>
+                </form>
+              </div>
+            </article>
+            {% empty %}
+            <div id="empty-debats-msg" class="vide"><b>Aucun débat pour le moment</b>Lancez le premier avec le bouton « Lancer un débat ».</div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <!-- Actualités -->
+      <section class="ops-panel" aria-labelledby="t-actus">
+        <div class="ops-panel-head">
+          <h2 id="t-actus">Actualités</h2>
+          <div>
+            <label class="sr" for="live-search-actu">Rechercher une actualité</label>
+            <input type="search" id="live-search-actu" class="ops-input" placeholder="Rechercher…">
+            <label class="sr" for="live-filter-rub">Rubrique</label>
+            <select id="live-filter-rub" class="ops-select">
+              <option value="">Toutes rubriques</option>
+              {% for r in rubriques|default_if_none:"" %}<option value="{{ r.id }}">{{ r }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="ops-scroll">
+          <table class="ops-table" id="live-actu-table">
+            <thead><tr><th>Intitulé</th><th>Rubrique</th><th>Date</th><th>État</th><th><span class="sr">Actions</span></th></tr></thead>
+            <tbody>
+              {% for act in actualites|default_if_none:"" %}
+              <tr data-title="{{ act.intitule|default:''|lower }}" data-rub="{{ act.rubrique_id|default:'' }}">
+                <td>
+                  <div class="a-titre">
+                    <span class="a-vg">{% if act.vignette_url %}<img src="{{ act.vignette_url }}" alt="" loading="lazy" decoding="async">{% else %}{{ act.intitule|default:"·"|slice:":1" }}{% endif %}</span>
+                    <span><b>{{ act.intitule|default:"Sans titre" }}</b><small>{{ act.sous_rubrique|default:"" }}{% if act.debat_id %} · nourrit le débat N°{{ act.debat.numero }}{% endif %}</small></span>
+                  </div>
+                </td>
+                <td style="color:var(--muted)">{{ act.rubrique|default:"-" }}</td>
+                <td style="white-space:nowrap;color:var(--muted)">{{ act.date|date:"d/m/Y"|default:"-" }}</td>
+                <td>{% if act.is_public %}<span class="pill pill-ok">Public</span>{% else %}<span class="pill pill-muted">Brouillon</span>{% endif %}</td>
+                <td><span class="a-actions">{% if act.is_public and act.slug %}<a class="mini-action" href="{% url 'acticle-detail' act.slug %}" target="_blank" rel="noopener">Voir</a>{% endif %}<a class="mini-action" href="{% url 'actualite' %}?modifier={{ act.pk }}#formulaire">Modifier</a></span></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5"><div class="vide"><b>Aucune actualité</b>Écrivez la première depuis « Gérer actualités ».</div></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="ops-col">
+      <!-- File de modération -->
+      <section class="ops-panel" aria-labelledby="t-moderation">
+        <div class="ops-panel-head"><h2 id="t-moderation">À modérer{% if a_moderer_count %}<small>{{ a_moderer_count }}</small>{% endif %}</h2></div>
+        {% if a_moderer %}
+        <ul class="liste">
+          {% for i in a_moderer %}
+          <li>
+            <div class="haut">
+              <b>{{ i.nom_auteur }}</b>
+              {% if i.statut == 'masquee' %}<span class="pill pill-err">Masquée</span>{% endif %}
+              {% if i.signalements %}<span class="pill pill-err">{{ i.signalements }} signalement{{ i.signalements|pluralize }}</span>{% endif %}
+              <time datetime="{{ i.created_at|date:'c' }}">{{ i.created_at|date:"j M, H:i" }}</time>
+            </div>
+            <p>{{ i.contenu }}</p>
+            <span class="ou">Dans <a href="{% url 'debat-modifier' i.debat_id %}#moderation">N°{{ i.debat.numero }} · {{ i.debat.titre|truncatewords:8 }}</a></span>
+            <form method="post" action="{% url 'moderer-intervention' i.pk %}">
+              {% csrf_token %}
+              {% if i.statut == 'masquee' %}
+              <input type="hidden" name="decision" value="publier"><button type="submit" class="mini-action">Republier</button>
+              {% else %}
+              <input type="hidden" name="decision" value="masquer"><input type="hidden" name="motif" value="Masquée après signalement."><button type="submit" class="mini-action btn-toggle-status">Masquer</button>
+              {% endif %}
+            </form>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="vide"><b>Tout est en ordre</b>Aucun message signalé.</div>
+        {% endif %}
+      </section>
+
+      <!-- Dernières interventions -->
+      <section class="ops-panel" aria-labelledby="t-recentes">
+        <div class="ops-panel-head"><h2 id="t-recentes">Dernières interventions</h2></div>
+        {% if interventions_recentes %}
+        <ul class="liste">
+          {% for i in interventions_recentes %}
+          <li>
+            <div class="haut"><b>{{ i.nom_auteur }}</b><span class="pill pill-debate">{{ i.get_position_display }}</span><time datetime="{{ i.created_at|date:'c' }}">{{ i.created_at|date:"j M, H:i" }}</time></div>
+            <p>{{ i.contenu }}</p>
+            <span class="ou">Dans <a href="{{ i.debat.get_absolute_url }}#i-{{ i.pk }}" target="_blank" rel="noopener">N°{{ i.debat.numero }} · {{ i.debat.titre|truncatewords:8 }}</a></span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="vide"><b>Pas encore d'intervention</b>Elles apparaîtront ici dès qu'un membre prendra la parole.</div>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+
+  <!-- Fenêtre : lancer un débat rapidement -->
+  <div class="debat-modal-bg" id="debat-modal">
+    <div class="debat-modal-box" role="dialog" aria-modal="true" aria-labelledby="t-nouveau">
+      <div class="ops-panel-head">
+        <h2 id="t-nouveau">Lancer un débat</h2>
+        <button type="button" id="btn-close-debat-modal" class="mini-action" aria-label="Fermer">✕</button>
+      </div>
+      <form id="form-create-debat" method="post" action="{% url 'creer_debat_ajax' %}">
+        {% csrf_token %}
+        <div>
+          <label for="nd-titre">Titre du débat</label>
+          <input id="nd-titre" type="text" name="titre" class="ops-input" placeholder="Ex. Priorités de la prochaine session" required maxlength="255">
+        </div>
+        <div>
+          <label for="nd-rub">Rubrique</label>
+          <select id="nd-rub" name="rubrique_id" class="ops-select">
+            <option value="">-- Rubrique --</option>
+            {% for r in rubriques|default_if_none:"" %}<option value="{{ r.id }}">{{ r }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="nd-resume">Résumé / contexte</label>
+          <textarea id="nd-resume" name="resume" class="ops-textarea" rows="3" placeholder="Objectif ou question posée…"></textarea>
+        </div>
+        <div class="pied">
+          <button type="button" id="btn-cancel-debat" class="ops-btn ops-btn-ghost">Annuler</button>
+          <button type="submit" class="ops-btn ops-btn-teal">Publier le débat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-banner" id="ops-toast" role="status"></div>
+
+  <script>
+    (function () {
+      const toastEl = document.getElementById("ops-toast");
+      function notify(msg) {
+        toastEl.textContent = msg;
+        toastEl.style.display = "block";
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 2600);
+      }
+      function getCsrfToken() {
+        const input = document.querySelector('input[name="csrfmiddlewaretoken"]');
+        return input ? input.value : "";
+      }
+      const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+      // Filtrage des actualités
+      const searchActu = document.getElementById("live-search-actu");
+      const filterRub = document.getElementById("live-filter-rub");
+      const actuRows = Array.from(document.querySelectorAll("#live-actu-table tbody tr[data-title]"));
+      function filterActu() {
+        const q = (searchActu.value || "").trim().toLowerCase();
+        const rub = filterRub.value;
+        actuRows.forEach((tr) => {
+          const okT = !q || tr.dataset.title.includes(q);
+          const okR = !rub || tr.dataset.rub === rub;
+          tr.style.display = okT && okR ? "" : "none";
+        });
+      }
+      searchActu?.addEventListener("input", filterActu);
+      filterRub?.addEventListener("change", filterActu);
+
+      // Filtrage des débats
+      const searchDebat = document.getElementById("live-search-debat");
+      const filterDebat = document.getElementById("live-filter-debat");
+      function filterDebats() {
+        const q = (searchDebat.value || "").trim().toLowerCase();
+        const st = filterDebat.value;
+        document.querySelectorAll("#live-debats-list .debate-card").forEach((card) => {
+          const okTopic = !q || (card.dataset.topic || "").includes(q);
+          const okState = st === "all" || card.dataset.state === st;
+          card.style.display = okTopic && okState ? "" : "none";
+        });
+      }
+      searchDebat?.addEventListener("input", filterDebats);
+      filterDebat?.addEventListener("change", filterDebats);
+
+      // Fenêtre « Lancer un débat »
+      const modal = document.getElementById("debat-modal");
+      const ouvrir = () => { modal.classList.add("open"); document.getElementById("nd-titre").focus(); };
+      const fermer = () => modal.classList.remove("open");
+      document.getElementById("btn-open-debat-modal")?.addEventListener("click", ouvrir);
+      document.getElementById("btn-close-debat-modal")?.addEventListener("click", fermer);
+      document.getElementById("btn-cancel-debat")?.addEventListener("click", fermer);
+      modal?.addEventListener("click", (e) => { if (e.target === modal) fermer(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) fermer(); });
+
+      document.getElementById("form-create-debat")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const resp = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { "X-Requested-With": "XMLHttpRequest" } });
+        let data = {}; try { data = await resp.json(); } catch (err) {}
+        if (!resp.ok) { notify(data.error || "Erreur lors de la création."); return; }
+        document.getElementById("empty-debats-msg")?.remove();
+        const list = document.getElementById("live-debats-list");
+        const article = document.createElement("article");
+        article.className = "debate-card is-selected";
+        article.dataset.id = data.id;
+        article.dataset.topic = (data.titre || "").toLowerCase();
+        article.dataset.state = "open";
+        article.innerHTML = `
+          <a class="debate-vis" href="/debats/${Number(data.id)}/modifier/" tabindex="-1" aria-hidden="true">·</a>
+          <div>
+            <div class="debate-top"><span class="pill pill-debate">${esc(data.rubrique || "Général")}</span><span>${esc(data.date_creation || "")}</span></div>
+            <h3 class="debate-title"><a href="/debats/${Number(data.id)}/modifier/">${esc(data.titre)}</a></h3>
+            <p class="debate-desc">${esc(data.resume || "")}</p>
+            <div class="debate-foot">
+              <span><strong class="reply-count-val">0</strong> intervention(s) · <span class="state-label">Ouvert</span></span>
+              <span class="acts">
+                <button type="button" class="mini-action btn-toggle-reply" data-target="drawer-${Number(data.id)}">Répondre</button>
+                <button type="button" class="mini-action btn-toggle-status" data-id="${Number(data.id)}">Clore</button>
+              </span>
+            </div>
+          </div>
+          <div class="debate-reply-drawer" id="drawer-${Number(data.id)}">
+            <form class="form-quick-reply" data-id="${Number(data.id)}">
+              <input type="hidden" name="csrfmiddlewaretoken" value="${esc(getCsrfToken())}">
+              <input type="text" name="contenu" class="ops-input" placeholder="Intervenir au nom de l'équipe…" required>
+              <button type="submit" class="ops-btn ops-btn-teal">Envoyer</button>
+            </form>
+          </div>`;
+        list.prepend(article);
+        const kpiOpen = document.getElementById("kpi-debats-ouverts");
+        if (kpiOpen) kpiOpen.textContent = Number(kpiOpen.textContent || 0) + 1;
+        form.reset(); fermer();
+        notify("Débat publié. Complétez-le (photo, dates, approches) depuis sa fiche.");
+      });
+
+      // Répondre / Clore / Rouvrir
+      document.getElementById("live-debats-list")?.addEventListener("click", async (e) => {
+        const replyBtn = e.target.closest(".btn-toggle-reply");
+        if (replyBtn) {
+          const drawer = document.getElementById(replyBtn.dataset.target);
+          drawer?.classList.toggle("open");
+          drawer?.querySelector("input[name='contenu']")?.focus();
+          return;
+        }
+        const statusBtn = e.target.closest(".btn-toggle-status");
+        if (statusBtn) {
+          const resp = await fetch(`/debats/${statusBtn.dataset.id}/toggle-statut/`, { method: "POST", headers: { "X-CSRFToken": getCsrfToken(), "X-Requested-With": "XMLHttpRequest" } });
+          let data = {}; try { data = await resp.json(); } catch (err) {}
+          if (!resp.ok) { notify(data.error || "Action impossible."); return; }
+          const card = statusBtn.closest(".debate-card");
+          const isClosed = data.statut === "clos";
+          card.dataset.state = isClosed ? "closed" : "open";
+          card.querySelector(".state-label").textContent = isClosed ? "Clos" : "Ouvert";
+          statusBtn.textContent = isClosed ? "Rouvrir" : "Clore";
+          const kpiOpen = document.getElementById("kpi-debats-ouverts");
+          if (kpiOpen) kpiOpen.textContent = Math.max(0, Number(kpiOpen.textContent || 0) + (isClosed ? -1 : 1));
+          notify(isClosed ? "Débat clos." : "Débat rouvert.");
+        }
+      });
+
+      document.getElementById("live-debats-list")?.addEventListener("submit", async (e) => {
+        const form = e.target.closest(".form-quick-reply");
+        if (!form) return;
+        e.preventDefault();
+        const resp = await fetch(`/debats/${form.dataset.id}/intervenir/`, { method: "POST", body: new FormData(form), headers: { "X-Requested-With": "XMLHttpRequest" } });
+        let data = {}; try { data = await resp.json(); } catch (err) {}
+        if (!resp.ok) { notify(data.error || "Erreur lors de l'envoi."); return; }
+        const countEl = form.closest(".debate-card").querySelector(".reply-count-val");
+        if (countEl) countEl.textContent = Number(countEl.textContent || 0) + 1;
+        const kpiInterv = document.getElementById("kpi-interventions");
+        if (kpiInterv) kpiInterv.textContent = Number(kpiInterv.textContent || 0) + 1;
+        form.reset();
+        notify("Intervention enregistrée.");
+      });
+    })();
+  </script>
 </main>
+{% endblock main %}
+
 <script>
-/* Ajout : un seul menu ouvert à la fois ; fermeture au clic extérieur et à Échap */
+/* Menus de la barre admin : un seul ouvert à la fois ; fermeture au clic extérieur et à Échap */
 (function(){
   const menus=[...document.querySelectorAll('.ab-menu')];
   menus.forEach(m=>m.addEventListener('toggle',()=>{ if(m.open) menus.forEach(o=>{ if(o!==m) o.open=false; }); }));
@@ -536,9 +1065,11 @@ footer{padding:28px 0 40px;font-family:var(--mono);font-size:11px;color:var(--mu
 })();
 </script>
 <script>
+/* Page « Statuts de synchronisation » (/s/) : compteurs, filtres, actualisation automatique. Ne fait rien ailleurs. */
 (function(){
   'use strict';
   var cards=[].slice.call(document.querySelectorAll('.src'));
+  if(!document.getElementById('syAuto')) return;
   function count(){
     var c={ok:0,cours:0,erreur:0};
     cards.forEach(function(x){var s=x.dataset.s;if(s==='ok')c.ok++;else if(s==='erreur')c.erreur++;else c.cours++;});
