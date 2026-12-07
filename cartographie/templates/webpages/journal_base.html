@@ -29,10 +29,10 @@
   --r:14px;--ombre:0 1px 2px rgba(22,34,59,.04),0 8px 24px -16px rgba(22,34,59,.22);--ease:cubic-bezier(.2,.7,.2,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:70px}
-body{font-family:var(--sans);font-size:16px;line-height:1.6;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{scroll-behavior:smooth;scroll-padding-top:70px;scrollbar-gutter:stable;overflow-x:hidden;overflow-x:clip}   /* ← corrigé : plus de décalage latéral ni de saut entre pages */
+body{font-family:var(--sans);font-size:16px;line-height:1.6;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip;min-width:0}
 a{color:inherit;text-decoration:none}
-img{max-width:100%;display:block}
+img{max-width:100%;height:auto;display:block}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
@@ -84,24 +84,25 @@ html[lang="en"] body [lang="fr"]{display:none!important}
 .lang-switch button{min-width:36px;min-height:28px;border-radius:6px;font-size:12.5px;font-weight:700;color:var(--muted)}
 .lang-switch button[aria-pressed="true"]{background:var(--navy);color:#fff}
 .brand-row{display:grid;gap:18px;align-items:center;padding:26px 0 22px}
-@media(min-width:900px){.brand-row{grid-template-columns:1fr auto 1fr}}
+@media(min-width:900px){.brand-row{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}}
 .brand-row .devise{font-size:14px;color:var(--muted);max-width:300px;line-height:1.5}
-.brand{display:flex;align-items:center;gap:14px;justify-content:center}
+.brand{display:flex;align-items:center;gap:14px;justify-content:center;min-width:0}
 .brand .mark{width:52px;height:52px;flex:none;border-radius:12px;overflow:hidden;background:var(--navy)}
 .brand .mark img{width:100%;height:100%;object-fit:cover}
-.brand h1{font-family:var(--serif);font-size:clamp(34px,5vw,56px);font-weight:800;line-height:1;letter-spacing:-.025em;color:var(--navy);white-space:nowrap}
+.brand h1{font-family:var(--serif);font-size:clamp(26px,4.6vw,56px);font-weight:800;line-height:1;letter-spacing:-.025em;color:var(--navy);white-space:nowrap}
 .brand h1 em{font-style:italic;font-weight:500;color:var(--gold-txt)}
 .brand-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
 @media(min-width:900px){.brand-actions{justify-content:flex-end}}
 @media(max-width:899px){.brand-row .devise{display:none}.brand{justify-content:flex-start}}
-@media(max-width:420px){.brand h1{font-size:30px}.brand .mark{width:42px;height:42px}}
+@media(max-width:420px){.brand h1{font-size:clamp(22px,7.2vw,30px)}.brand .mark{width:40px;height:40px}.brand{gap:10px}}
+@media(max-width:340px){.brand h1 em{display:block;font-size:.8em;margin-top:2px}}
 .login-menu{position:relative}
 .login-menu>summary{list-style:none}
 .login-menu>summary::-webkit-details-marker{display:none}
 .login-menu .chev{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .25s}
 .login-menu[open] .chev{transform:rotate(-135deg)}
 .login-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:290px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 48px -24px rgba(10,31,68,.35);animation:monte .2s var(--ease) both}
-@media(max-width:700px){.login-pop{left:0;right:auto;width:min(300px,calc(100vw - 40px))}}
+@media(max-width:700px){.brand-row{position:relative}.login-menu{position:static}.login-pop{left:0;right:0;width:auto;max-width:420px}}
 .login-pop a{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:10px;transition:background .15s}
 .login-pop a:hover{background:var(--navy-soft)}
 .login-pop svg{width:20px;height:20px;flex:none;color:var(--navy);margin-top:2px}
@@ -473,7 +474,7 @@ footer{background:var(--navy-ink);color:#B3BED2;padding:52px 0 26px}
 .car-fleches button:disabled{opacity:.35;cursor:default}
 .car-fleches svg{width:18px;height:18px}
 .carrousel{position:relative}
-.car-piste{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px) / 3);gap:24px;margin:0 -4px;padding:6px 4px 22px;list-style:none;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.car-piste{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px) / 3);gap:24px;margin:0 -4px;padding:6px 4px 22px;list-style:none;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:4px;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .car-piste::-webkit-scrollbar{display:none}
 .car-piste:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:16px}
 .car-piste.glisse{scroll-snap-type:none;scroll-behavior:auto;cursor:grabbing}
@@ -556,6 +557,152 @@ a.membre:hover .membre-pt img{transform:scale(1.05)}
 .membre-chiffres b{color:var(--navy)}
 .membre-chiffres .or b{color:var(--gold-txt)}
 
+/* ============================================================
+   ← ajout : une page qui respire et change de couleur au fil des rubriques
+   ============================================================ */
+:root{--terre:#B5562E;--terre-soft:#F8E9E1;--vert:#1E7A52;--vert-soft:#E5F3EB;--nuit:#0A1F44}
+/* liseré aux couleurs de la communauté, en haut de l'en-tête et du pied de page */
+.lisere{display:flex;height:5px}
+.lisere i{flex:1}
+.lisere i:nth-child(1){background:var(--navy)}.lisere i:nth-child(2){background:var(--gold)}.lisere i:nth-child(3){background:var(--terre)}.lisere i:nth-child(4){background:var(--vert)}.lisere i:nth-child(5){background:var(--sky)}
+
+/* bandeau de chiffres dans l'en-tête (accueil) */
+.reperes{display:flex;flex-wrap:wrap;gap:6px}
+.reperes span{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--muted)}
+.reperes b{color:var(--navy);font-variant-numeric:tabular-nums}
+.reperes span:nth-child(2) b{color:var(--gold-txt)}.reperes span:nth-child(3) b{color:var(--vert)}
+@media(max-width:700px){.masthead-top>span[lang]{display:none!important}}
+.brand .mark{transition:transform .5s var(--ease)}
+.brand:hover .mark{transform:rotate(-6deg) scale(1.05)}
+
+/* fil d'actualités : étiquettes en couleur */
+.ticker-move b{padding:1px 8px;border-radius:999px;background:rgba(221,185,74,.16)}
+.ticker-move a:nth-child(3n+2) b{color:#9CC1FF;background:rgba(111,163,255,.16)}
+.ticker-move a:nth-child(3n) b{color:#F2A98A;background:rgba(242,169,138,.16)}
+
+/* menu collant : ombre et bouton « Rejoindre » quand on descend */
+.nav{transition:box-shadow .3s,background .3s}
+.nav.colle{box-shadow:0 10px 24px -18px rgba(10,31,68,.45);background:rgba(251,249,244,.98)}
+.nav .wrap{align-items:center}
+.nav a::after{background:var(--gold);height:3px;border-radius:3px 3px 0 0}
+.nav-cta{flex:none;margin-left:8px;display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border-radius:999px;background:var(--navy);color:#fff!important;font-size:13px;font-weight:700;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .3s,transform .3s var(--ease),background .2s}
+.nav-cta::after{display:none}
+.nav.colle .nav-cta{opacity:1;transform:none;pointer-events:auto}
+.nav-cta:hover{background:var(--gold);color:var(--navy-ink)!important}
+@media(max-width:1000px){.nav .wrap{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}}
+
+/* bandes de couleur pleine largeur, sans débordement (ombre portée + découpe) */
+.bande{position:relative;--bande:var(--paper);background:var(--bande);box-shadow:0 0 0 100vmax var(--bande);clip-path:inset(0 -100vmax);padding-top:48px;padding-bottom:52px;margin-top:40px}
+#debats{--bande:var(--cream)}
+#voix{--bande:var(--nuit);color:#E3E9F3}
+#a-propos{--bande:var(--gold-soft)}
+#insights{--bande:var(--sky-soft)}
+#debats,#voix,#a-propos,#insights{position:relative;background:var(--bande);box-shadow:0 0 0 100vmax var(--bande);clip-path:inset(0 -100vmax);padding-top:48px;padding-bottom:52px;margin-top:48px}
+#a-propos{padding-bottom:56px}
+#debats+#voix{margin-top:0}                                   /* deux bandes qui se suivent : pas de liseré blanc entre elles */
+#voix .section-head{border-top-color:var(--gold)}
+#voix .section-head h2{color:#fff}
+#voix .section-head h2 em{color:var(--gold-2)}
+#voix .section-head p{color:#AFBBD0}
+#voix .car-fleches button{background:transparent;border-color:rgba(255,255,255,.25);color:#fff}
+#voix .car-fleches button:hover:not(:disabled){border-color:var(--gold-2)}
+#voix .car-points button::before{background:rgba(255,255,255,.2)}
+#voix .car-points button::after{background:var(--gold-2)}
+#voix .membre{border-color:transparent}
+#debats .section-head{border-top-color:var(--navy)}
+#insights .section-head{border-top-color:var(--sky)}
+#actualites .section-head{border-top-color:var(--terre)}
+
+/* titres de rubrique : un trait coloré qui se dessine à l'apparition */
+.section-head h2{position:relative;padding-bottom:10px}
+.section-head h2::after{content:"";position:absolute;left:0;bottom:0;width:56px;height:4px;border-radius:4px;background:var(--gold);transform:scaleX(0);transform-origin:0 50%;transition:transform .8s var(--ease) .2s}
+.section-head.vu h2::after,.no-js .section-head h2::after{transform:scaleX(1)}
+#debats .section-head h2::after{background:var(--navy)}
+#actualites .section-head h2::after{background:var(--terre)}
+#insights .section-head h2::after{background:var(--sky)}
+#voix .section-head h2::after{background:var(--gold-2)}
+
+/* à la une : un cadre plus vivant */
+.lead .img{box-shadow:0 30px 60px -40px rgba(10,31,68,.55)}
+.lead .img::after{content:"";position:absolute;inset:auto 0 0 0;height:35%;background:linear-gradient(0deg,rgba(10,31,68,.35),transparent);pointer-events:none}
+.etat{position:relative;padding-left:20px}
+.etat::before{content:"";position:absolute;left:9px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:currentColor}
+.afrea{border-top:4px solid var(--gold);transition:transform .35s var(--ease),box-shadow .35s}
+.afrea:hover{transform:translateY(-3px);box-shadow:0 20px 34px -26px rgba(13,43,92,.45)}
+.wire{padding:18px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.wire h4{border-top:0;padding-top:0;margin-bottom:4px}
+.depeche{transition:transform .3s var(--ease)}
+.depeche:hover{transform:translateX(4px)}
+
+/* cartes d'actualité : étiquette de rubrique en couleur, carte qui se soulève */
+.acard{padding:12px;margin:-12px;border-radius:16px;transition:background .3s,transform .4s var(--ease),box-shadow .4s var(--ease)}
+.acard:hover{background:var(--card);transform:translateY(-4px);box-shadow:0 24px 40px -30px rgba(13,43,92,.45)}
+.acard .rub{align-self:flex-start;padding:2px 10px;border-radius:999px;background:var(--terre-soft);color:var(--terre)}
+.actus .acard:nth-child(3n+2) .rub{background:var(--sky-soft);color:var(--sky)}
+.actus .acard:nth-child(3n) .rub{background:var(--vert-soft);color:var(--vert)}
+.chips button::after{background:var(--terre);height:3px}
+@media(min-width:900px){.actus .acard.a-la-une{margin:0;padding:0 0 30px;border-radius:0}.actus .acard.a-la-une:hover{background:none;box-shadow:none;transform:none}}
+
+/* à propos et chiffres */
+.about-stats{box-shadow:0 26px 50px -36px rgba(13,43,92,.45);border-top:4px solid var(--navy)}
+.about-facts li{padding:4px 12px;border-radius:999px;background:var(--card);border:1px solid #E9DCB6}
+.about-facts li::before{content:none}
+
+/* Insights : chaque numéro a sa couleur */
+.issue{border-top:4px solid var(--gold);transition:transform .4s var(--ease),box-shadow .4s var(--ease),border-color .2s}
+.issue:hover{transform:translateY(-5px);box-shadow:0 26px 44px -32px rgba(13,43,92,.5)}
+.grid3 .issue:nth-child(2){border-top-color:var(--terre)}.grid3 .issue:nth-child(2) .num{color:var(--terre)}
+.grid3 .issue:nth-child(3){border-top-color:var(--sky)}.grid3 .issue:nth-child(3) .num{color:var(--sky)}
+.tool{transition:transform .35s var(--ease),box-shadow .35s}
+.tool:hover{transform:translateY(-4px);box-shadow:0 20px 34px -26px rgba(107,78,11,.45)}
+.tools .tool:nth-child(2) .ico{background:var(--terre)}.tools .tool:nth-child(3) .ico{background:var(--vert)}.tools .tool:nth-child(4) .ico{background:var(--gold);color:var(--navy-ink)}
+
+/* pages d'un débat et d'une actualité : bandeau d'en-tête en couleur */
+.hero{position:relative;background:var(--gold-soft);box-shadow:0 0 0 100vmax var(--gold-soft);clip-path:inset(0 -100vmax);margin-top:0;padding:28px 0 32px}
+.fil-ariane{position:relative;z-index:1}
+.hero-img{box-shadow:0 30px 60px -40px rgba(10,31,68,.55)}
+.camp{transition:transform .35s var(--ease),box-shadow .35s}
+.camp:hover{transform:translateY(-3px);box-shadow:0 18px 30px -24px rgba(13,43,92,.4)}
+.camp.a{background:linear-gradient(0deg,#FFFDF8,#FFFDF8)}.camp.b{background:#F7FAFF}
+.info-carte:nth-child(2){border-top-color:var(--gold)}.info-carte:nth-child(3){border-top-color:var(--terre)}.info-carte:nth-child(4){border-top-color:var(--sky)}
+
+/* apparition : un peu plus marquée, toujours douce */
+.js .rv{transform:translateY(22px) scale(.985)}
+
+/* avant le pied de page : trois portes d'entrée */
+.portes{display:grid;gap:16px;padding:56px 0 0}
+@media(min-width:800px){.portes{grid-template-columns:repeat(3,1fr)}}
+.porte{position:relative;display:flex;flex-direction:column;gap:8px;min-height:190px;padding:24px;border-radius:18px;color:#fff;overflow:hidden;transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
+.porte:hover{transform:translateY(-6px);box-shadow:0 30px 50px -30px rgba(10,31,68,.6)}
+.porte.p1{background:var(--navy)}.porte.p2{background:var(--terre)}.porte.p3{background:var(--vert)}
+.porte small{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.75)}
+.porte b{font-family:var(--serif);font-size:24px;line-height:1.15}
+.porte p{font-size:14.5px;color:rgba(255,255,255,.85);max-width:320px}
+.porte .aller{margin-top:auto;display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.porte .aller i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.18);font-style:normal;transition:transform .3s var(--ease),background .3s}
+.porte:hover .aller i{transform:translateX(4px);background:#fff;color:var(--ink)}
+.porte svg.motif{position:absolute;right:-18px;bottom:-18px;width:130px;height:130px;opacity:.14;transition:transform .8s var(--ease)}
+.porte:hover svg.motif{transform:rotate(12deg) scale(1.08)}
+
+/* pied de page plus fourni */
+footer{margin-top:64px;padding-top:0}
+footer .lisere{margin-bottom:48px}
+.reseaux{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.reseaux a{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;transition:background .25s,transform .25s var(--ease)}
+.reseaux a:hover{background:var(--gold);color:var(--navy-ink);transform:translateY(-2px)}
+.reseaux svg{width:17px;height:17px}
+
+/* retour en haut : l'anneau montre l'avancement de la lecture */
+.to-top{background:var(--navy);color:#fff;border:0}
+.to-top .anneau{position:absolute;inset:-3px;width:50px;height:50px;transform:rotate(-90deg)}
+.to-top .anneau circle{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round;stroke-dasharray:150.8;stroke-dashoffset:150.8}
+
+@media(max-width:640px){
+  .bande,#debats,#voix,#a-propos,#insights{padding-top:36px;padding-bottom:40px}
+  .hero{padding:20px 0 24px}
+  .porte{min-height:0}
+}
+
 /* bloc « en chiffres » : on garde sa mise en page, sans les effets décoratifs (halos, ondes, reflets, points) */
 #chiffres.ms{background:var(--navy-ink)!important;border-radius:16px}
 #chiffres.ms::before{display:none}
@@ -588,12 +735,21 @@ a.membre:hover .membre-pt img{transform:scale(1.05)}
 
 {% block fil %}{% endblock %}
 
+<div class="lisere" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <header class="masthead">
   <div class="wrap">
     <div class="masthead-top">
       <span class="date">{% now "l j F Y" %}</span>
       <span lang="fr">Communauté panafricaine de Suivi, Évaluation, Redevabilité &amp; Apprentissage</span>
       <span lang="en">Pan-African Monitoring, Evaluation, Accountability &amp; Learning community</span>
+      {% if stats %}
+      {% comment %} ← ajout : repères chiffrés, seulement là où la vue les fournit (accueil) {% endcomment %}
+      <div class="reperes">
+        <span><b>{{ stats.total_membres }}</b> <span lang="fr">membres</span><span lang="en">members</span></span>
+        <span><b>{{ stats.pays_total }}</b> <span lang="fr">pays</span><span lang="en">countries</span></span>
+        {% if debats %}<span><b>{{ debats|length }}</b> <span lang="fr">débats</span><span lang="en">debates</span></span>{% endif %}
+      </div>
+      {% endif %}
       <div class="lang-switch" role="group" aria-label="Langue / Language">
         <button type="button" data-lang="fr" aria-pressed="true">FR</button>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
@@ -646,20 +802,56 @@ a.membre:hover .membre-pt img{transform:scale(1.05)}
     <a href="{% url 'index' %}#insights">Insights</a>
     <a href="{% url 'index' %}#operaplus">OPERAPLUS</a>
     <a href="{% url 'index' %}#communaute"><span lang="fr">Communauté</span><span lang="en">Community</span></a>
+    {% if not membre and not est_admin %}<a class="nav-cta" href="{% url 'Inscription-meal-afrique' %}" tabindex="-1"><span lang="fr">Rejoindre</span><span lang="en">Join</span></a>{% endif %}
   </div>
 </nav>
 
 <main class="wrap" id="contenu">
 {% block contenu %}{% endblock %}
+
+{% comment %} ← ajout : trois portes d'entrée avant le pied de page (toutes les pages du journal) {% endcomment %}
+<section class="portes" aria-label="Aller plus loin">
+  <a class="porte p1 rv" href="{% url 'index' %}#debats">
+    <small lang="fr">Débattre</small><small lang="en">Debate</small>
+    <b lang="fr">Prendre la parole dans un débat</b><b lang="en">Speak up in a debate</b>
+    <p lang="fr">Deux approches, des arguments, une synthèse co-signée par ceux qui y ont contribué.</p>
+    <p lang="en">Two approaches, arguments, a synthesis co-signed by those who contributed.</p>
+    <span class="aller"><span lang="fr">Voir les débats</span><span lang="en">See debates</span><i>→</i></span>
+    <svg class="motif" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+  </a>
+  <a class="porte p2 rv" style="--d:1" href="{% if membre %}{% url 'Information-members' %}{% else %}{% url 'Inscription-meal-afrique' %}{% endif %}">
+    <small lang="fr">Être visible</small><small lang="en">Be visible</small>
+    <b lang="fr">Rejoindre la cartographie des experts</b><b lang="en">Join the expert map</b>
+    <p lang="fr">Votre profil MEAL, vos pays d'intervention et vos expertises, consultables par toute la communauté.</p>
+    <p lang="en">Your MEAL profile, countries and expertise, visible to the whole community.</p>
+    <span class="aller">{% if membre %}<span lang="fr">Mon espace</span><span lang="en">My space</span>{% else %}<span lang="fr">S'inscrire</span><span lang="en">Sign up</span>{% endif %}<i>→</i></span>
+    <svg class="motif" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+  </a>
+  <a class="porte p3 rv" style="--d:2" href="https://operaplus.org" target="_blank" rel="noopener">
+    <small>OPERAPLUS</small>
+    <b lang="fr">Les outils du praticien MEAL</b><b lang="en">The MEAL practitioner's tools</b>
+    <p lang="fr">Diagnostic organisationnel, planification en 10 étapes, badge de membre vérifiable.</p>
+    <p lang="en">Organisational diagnosis, 10-step planning, verifiable member badge.</p>
+    <span class="aller"><span lang="fr">Ouvrir OPERAPLUS</span><span lang="en">Open OPERAPLUS</span><i>→</i></span>
+    <svg class="motif" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+  </a>
+</section>
 </main>
 
 <footer>
+  <div class="lisere" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="wrap">
     <div class="foot">
       <div class="foot-brand">
         <strong>MEAL Afrique</strong>
         <p lang="fr">Communauté panafricaine de pratique en Suivi, Évaluation, Redevabilité et Apprentissage. Plateforme : OPERAPLUS.</p>
         <p lang="en">Pan-African community of practice in Monitoring, Evaluation, Accountability and Learning. Platform: OPERAPLUS.</p>
+        <div class="reseaux">
+          <a href="https://www.linkedin.com/newsletters/meal-afrique-insights-7461239031906025472" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.4c0-1.3-.02-2.95-1.8-2.95-1.8 0-2.07 1.4-2.07 2.86V21H9z"/></svg></a>
+          <a href="https://wa.me/237699072561" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></a>
+          <a href="mailto:beininfoplus@operaplus.org" aria-label="E-mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
+          <a href="https://operaplus.org" target="_blank" rel="noopener" aria-label="OPERAPLUS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></a>
+        </div>
       </div>
       <div>
         <h5><span lang="fr">Rubriques</span><span lang="en">Sections</span></h5>
@@ -692,7 +884,7 @@ a.membre:hover .membre-pt img{transform:scale(1.05)}
   </div>
 </footer>
 
-<button type="button" class="to-top" id="toTop" aria-label="Retour en haut / Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<button type="button" class="to-top" id="toTop" aria-label="Retour en haut / Back to top"><svg class="anneau" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="24"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
 
 <script>
 (function(){
@@ -729,10 +921,17 @@ a.membre:hover .membre-pt img{transform:scale(1.05)}
   var barre = $('#readProgress'), haut = $('#toTop'), liens = $$('.nav a'),
       sections = liens.map(function(a){ return a.pathname === location.pathname && a.hash ? document.getElementById(a.hash.slice(1)) : null; }),
       surAccueil = sections.some(Boolean);
+  var nav = $('.nav'), anneau = $('#toTop .anneau circle'), entete = $('.masthead');
   function auDefilement(){
-    var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
-    barre.style.transform = 'scaleX(' + (max > 0 ? h.scrollTop / max : 0) + ')';
+    var h = document.documentElement, max = h.scrollHeight - h.clientHeight, k = max > 0 ? h.scrollTop / max : 0;
+    barre.style.transform = 'scaleX(' + k + ')';
     haut.classList.toggle('on', h.scrollTop > 700);
+    if (anneau) anneau.style.strokeDashoffset = (150.8 * (1 - k)).toFixed(1);               /* ← ajout : anneau de lecture */
+    if (nav && entete) {                                                                    /* ← ajout : menu collant */
+      var colle = entete.getBoundingClientRect().bottom < 0;
+      nav.classList.toggle('colle', colle);
+      var cta = $('.nav-cta', nav); if (cta) cta.tabIndex = colle ? 0 : -1;
+    }
     if (!surAccueil) return;
     var actif = -1;
     sections.forEach(function(s, i){ if (s && s.getBoundingClientRect().top < 140) actif = i; });
@@ -747,7 +946,7 @@ a.membre:hover .membre-pt img{transform:scale(1.05)}
     if (RM || fin === 0) return;
     (function pas(t){ if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 1100); el.textContent = Math.round(fin * (1 - Math.pow(1 - k, 3))).toLocaleString(lang() === 'en' ? 'en-US' : 'fr-FR'); if (k < 1) requestAnimationFrame(pas); })(performance.now());
   }
-  var aVoir = $$('.rv, .about-stats, .balance, .carrousel');
+  var aVoir = $$('.rv, .about-stats, .balance, .carrousel, .section-head');
   if ('IntersectionObserver' in window && !RM) {
     var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('vu'); $$('[data-compte]', e.target).forEach(compter); io.unobserve(e.target); } }); }, { threshold: .1, rootMargin: '0px 0px -30px 0px' });
     aVoir.forEach(function(el){ io.observe(el); });
